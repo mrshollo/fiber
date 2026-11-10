@@ -39,6 +39,7 @@ export default function AssetsTab() {
     pickedCoordinate,
     setPickedCoordinate,
     userRole,
+    isDarkMode,
   } = useApp();
 
   const isSuperAdmin = userRole === "SUPER ADMIN";
@@ -321,7 +322,13 @@ export default function AssetsTab() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 text-[10px] text-noc-text-secondary mt-1">
-                  <span className="font-mono text-noc-cyan font-bold bg-noc-cyan/10 px-1 rounded">
+                  <span
+                    className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10px] ${
+                      isDarkMode
+                        ? "text-cyan-300 bg-cyan-500/15 border border-cyan-500/30"
+                        : "text-cyan-800 bg-cyan-100 border border-cyan-200"
+                    }`}
+                  >
                     {formatKm(asset.distanceAlongKm)}
                   </span>
                   <span className="font-mono opacity-60 flex items-center gap-1">
@@ -329,7 +336,13 @@ export default function AssetsTab() {
                     {asset.lat.toFixed(4)}, {asset.lng.toFixed(4)}
                   </span>
                   {asset.extraCableM > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-400 font-bold font-mono ml-auto">
+                    <span
+                      className={`px-1.5 py-0.5 rounded font-bold font-mono ml-auto text-[10px] ${
+                        isDarkMode
+                          ? "bg-amber-400/15 text-amber-300 border border-amber-400/20"
+                          : "bg-amber-100 text-amber-800 border border-amber-300"
+                      }`}
+                    >
                       +{formatM(asset.extraCableM)}
                     </span>
                   )}

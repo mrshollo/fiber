@@ -14,6 +14,7 @@ export default function OTDRTab() {
     setFaultResult,
     addIncident,
     incidents,
+    isDarkMode,
   } = useApp();
 
   const [otdrReading, setOtdrReading] = useState("");
@@ -354,7 +355,9 @@ export default function OTDRTab() {
                 title="Klik untuk melihat di Peta"
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-red-400 font-semibold flex items-center gap-1.5">
+                  <span className={`font-semibold flex items-center gap-1.5 ${
+                    isDarkMode ? "text-red-400" : "text-red-700 font-bold"
+                  }`}>
                     <Zap className="w-3.5 h-3.5" /> Fault @ {formatKm(inc.fault.correctedMapDistanceKm)}
                   </span>
                   <span className="text-[10px] text-noc-text-secondary font-mono">
@@ -369,7 +372,13 @@ export default function OTDRTab() {
                     Slack: −{formatM(inc.fault.slackSubtractedM)}
                   </span>
                   {inc.cableNeededM > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-noc-cyan/10 text-noc-cyan font-bold font-mono ml-auto">
+                    <span
+                      className={`px-1.5 py-0.5 rounded font-bold font-mono ml-auto text-[10px] ${
+                        isDarkMode
+                          ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+                          : "bg-cyan-100 text-cyan-800 border border-cyan-200"
+                      }`}
+                    >
                       {formatM(inc.cableNeededM)} kabel
                     </span>
                   )}

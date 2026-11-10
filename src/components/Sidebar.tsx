@@ -8,7 +8,7 @@ import RoutesTab from "@/components/tabs/RoutesTab";
 import AssetsTab from "@/components/tabs/AssetsTab";
 import OTDRTab from "@/components/tabs/OTDRTab";
 import CalculatorTab from "@/components/tabs/CalculatorTab";
-import { Power, Network, MapPin, Activity, Calculator, Sun, Moon, Sliders } from "lucide-react";
+import { Power, Network, MapPin, Activity, Calculator, Sun, Moon, Sliders, X } from "lucide-react";
 
 type TabName = "Routes" | "Assets" | "OTDR" | "Calculator";
 
@@ -19,7 +19,12 @@ const TAB_ICONS: Record<TabName, React.ElementType> = {
   Calculator: Calculator,
 };
 
-export default function Sidebar() {
+interface SidebarProps {
+  isOpenMobile?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export default function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
   const {
     routes,
     selectedRouteId,
@@ -42,7 +47,11 @@ export default function Sidebar() {
   };
 
   return (
-    <div className="w-[350px] h-full flex flex-col bg-noc-panel border-r border-noc-border shrink-0">
+    <aside
+      className={`fixed md:relative inset-y-0 left-0 z-[1500] md:z-10 w-[88vw] max-w-[360px] md:w-[350px] h-full flex flex-col bg-noc-panel border-r border-noc-border shrink-0 transition-transform duration-300 ease-in-out ${
+        isOpenMobile ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
+      }`}
+    >
       {/* ===== Header ===== */}
       <div className="p-4 border-b border-noc-border">
         <div className="flex items-center gap-3 mb-4">
@@ -63,12 +72,19 @@ export default function Sidebar() {
             >
               {systemSettings?.appName || "FiberOps"}
             </h1>
-            <div className="flex items-center gap-1.5 mt-0.5">
+            <p className="text-[10px] text-noc-text-secondary truncate font-medium">
+              {systemSettings?.appTagline || "NOC Command Center"}
+            </p>
+            <div className="flex items-center gap-1.5 mt-1">
               <span
                 className={`text-[9px] font-bold px-1.5 py-0.5 rounded tracking-wider uppercase inline-flex items-center gap-1 ${
                   isSuperAdmin
-                    ? "bg-purple-500/15 text-purple-400 border border-purple-500/30"
-                    : "bg-cyan-500/15 text-cyan-400 border border-cyan-500/30"
+                    ? isDarkMode
+                      ? "bg-purple-500/15 text-purple-300 border border-purple-500/30"
+                      : "bg-purple-100 text-purple-800 border border-purple-300 font-bold"
+                    : isDarkMode
+                    ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+                    : "bg-cyan-100 text-cyan-800 border border-cyan-300 font-bold"
                 }`}
               >
                 {isSuperAdmin ? "👑 Super Admin" : "👤 User"}
@@ -78,18 +94,27 @@ export default function Sidebar() {
           <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="System Online" />
           <button
             onClick={toggleTheme}
-            className="text-[10px] text-noc-text-secondary hover:text-noc-cyan transition-colors px-2 py-1.5 rounded border border-noc-border/50 hover:border-noc-cyan/30 flex items-center justify-center"
+            className="text-[10px] text-noc-text-secondary hover:text-noc-cyan transition-colors px-2 py-1.5 rounded border border-noc-border/50 hover:border-noc-cyan/30 flex items-center justify-center cursor-pointer"
             title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
           >
-            {isDarkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            {isDarkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
           </button>
           <button
             onClick={handleLogout}
-            className="text-[10px] text-noc-text-secondary hover:text-red-400 transition-colors px-2 py-1.5 rounded border border-noc-border/50 hover:border-red-400/30 flex items-center justify-center"
+            className="text-[10px] text-noc-text-secondary hover:text-red-400 transition-colors px-2 py-1.5 rounded border border-noc-border/50 hover:border-red-400/30 flex items-center justify-center cursor-pointer"
             title="Logout"
           >
             <Power className="w-3.5 h-3.5" />
           </button>
+          {onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="md:hidden text-noc-text-secondary hover:text-foreground p-1 rounded-lg border border-noc-border/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              title="Tutup Menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Super Admin Special Menu Banner */}
@@ -97,14 +122,22 @@ export default function Sidebar() {
           <div className="mb-3">
             <Link
               href="/superadmin"
-              className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-purple-500/15 via-indigo-500/20 to-purple-500/15 hover:from-purple-500/25 hover:to-indigo-500/30 border border-purple-500/40 text-purple-200 hover:text-white flex items-center justify-between text-xs font-semibold transition-all group shadow-sm"
+              className={`w-full py-2 px-3 rounded-xl border flex items-center justify-between text-xs font-semibold transition-all group shadow-sm ${
+                isDarkMode
+                  ? "bg-gradient-to-r from-purple-950/60 via-indigo-950/60 to-purple-950/60 hover:from-purple-900/60 hover:to-indigo-900/60 border-purple-500/40 text-purple-200 hover:text-white"
+                  : "bg-gradient-to-r from-purple-100 via-indigo-50 to-purple-100 hover:from-purple-200 hover:to-indigo-100 border-purple-300 text-purple-950 font-bold shadow-xs"
+              }`}
               id="btn-superadmin-portal"
             >
               <span className="flex items-center gap-2">
-                <Sliders className="w-3.5 h-3.5 text-purple-400 group-hover:rotate-90 transition-transform" />
-                <span className="text-[11px] font-bold">Portal Master Data & Admin</span>
+                <Sliders className={`w-3.5 h-3.5 ${isDarkMode ? "text-purple-400" : "text-purple-700"} group-hover:rotate-90 transition-transform`} />
+                <span className={`text-[11px] font-bold ${isDarkMode ? "text-purple-200" : "text-purple-950"}`}>Portal Master Data & Admin</span>
               </span>
-              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-purple-500/30 text-purple-200 group-hover:bg-purple-500/50">
+              <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+                isDarkMode
+                  ? "bg-purple-500/30 text-purple-200 border-purple-500/40 group-hover:bg-purple-500/50"
+                  : "bg-purple-200 text-purple-900 border-purple-300 font-bold"
+              }`}>
                 Kelola ➔
               </span>
             </Link>
@@ -166,6 +199,6 @@ export default function Sidebar() {
         {activeTab === "OTDR" && <OTDRTab />}
         {activeTab === "Calculator" && <CalculatorTab />}
       </div>
-    </div>
+    </aside>
   );
 }

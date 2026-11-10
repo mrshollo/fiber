@@ -6,6 +6,7 @@ import { AppProvider } from "@/context/AppContext";
 import dynamic from "next/dynamic";
 import Sidebar from "@/components/Sidebar";
 import StatsBar from "@/components/StatsBar";
+import { Menu } from "lucide-react";
 
 // Dynamically import MapView to avoid SSR issues with Leaflet
 const MapView = dynamic(() => import("@/components/MapView"), {
@@ -31,6 +32,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [token, setToken] = useState<string>("");
   const [checking, setChecking] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Auth guard: verify JWT token on mount
   useEffect(() => {
@@ -100,14 +102,37 @@ export default function DashboardPage() {
 
   return (
     <AppProvider role={user.role} token={token}>
-      <div className="flex h-screen w-screen overflow-hidden bg-noc-navy">
-        {/* Left Sidebar */}
-        <Sidebar />
+      <div className="flex h-screen w-screen overflow-hidden bg-noc-navy relative">
+        {/* Mobile Backdrop Overlay */}
+        {mobileMenuOpen && (
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[1400] md:hidden animate-fade-in"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Tutup Menu Jaringan FO"
+          />
+        )}
+
+        {/* Left Sidebar (Desktop fixed / Mobile drawer) */}
+        <Sidebar
+          isOpenMobile={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
 
         {/* Map Area */}
-        <div className="flex-1 relative">
+        <div className="flex-1 relative h-full w-full">
           <MapView />
           <StatsBar />
+
+          {/* Floating Mobile Menu Toggle Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="md:hidden absolute bottom-5 left-4 z-[1000] flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-semibold text-xs shadow-2xl border border-slate-700/80 backdrop-blur-md active:scale-95 transition-all cursor-pointer"
+            aria-label="Buka Menu Jaringan FO"
+          >
+            <Menu className="w-4 h-4 text-cyan-400" />
+            <span>Menu FO</span>
+          </button>
         </div>
       </div>
     </AppProvider>

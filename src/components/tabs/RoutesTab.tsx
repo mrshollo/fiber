@@ -51,6 +51,7 @@ export default function RoutesTab() {
     cableColors,
     setCableColors,
     userRole,
+    isDarkMode,
   } = useApp();
 
   const isSuperAdmin = userRole === "SUPER ADMIN";
@@ -528,8 +529,12 @@ export default function RoutesTab() {
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold border flex items-center gap-1 ${
                         isUnderground
-                          ? "bg-orange-500/10 text-orange-400 border-orange-500/30"
-                          : "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
+                          ? isDarkMode
+                            ? "bg-orange-500/15 text-orange-300 border-orange-500/30"
+                            : "bg-orange-100 text-orange-800 border-orange-300"
+                          : isDarkMode
+                          ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
+                          : "bg-cyan-100 text-cyan-800 border-cyan-300"
                       }`}
                     >
                       <span
@@ -539,7 +544,13 @@ export default function RoutesTab() {
                       {isUnderground ? "Bawah Tanah" : "Kabel Atas"}
                     </span>
 
-                    <span className="px-1.5 py-0.5 rounded bg-noc-cyan/10 text-noc-cyan font-bold font-mono">
+                    <span
+                      className={`px-1.5 py-0.5 rounded font-bold font-mono text-[10px] ${
+                        isDarkMode
+                          ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+                          : "bg-cyan-100 text-cyan-800 border border-cyan-200"
+                      }`}
+                    >
                       {route.fiberCount}F
                     </span>
                     <span className="text-noc-text-secondary flex items-center gap-1">

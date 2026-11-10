@@ -7,7 +7,7 @@ import { formatKm, formatM } from "@/lib/format";
 import { Calculator, Cable, Route } from "lucide-react";
 
 export default function CalculatorTab() {
-  const { selectedRoute, assets } = useApp();
+  const { selectedRoute, assets, isDarkMode } = useApp();
 
   const [assetAId, setAssetAId] = useState<string>("");
   const [assetBId, setAssetBId] = useState<string>("");
@@ -116,11 +116,15 @@ export default function CalculatorTab() {
 
             <div className="border-t border-noc-border/50" />
 
-            <div className="flex items-center justify-between bg-noc-cyan/5 rounded p-2 -mx-1">
-              <span className="text-xs text-noc-cyan font-semibold flex items-center gap-1.5">
-                <Cable className="w-4 h-4" /> Kabel Dibutuhkan (+5%)
+            <div className={`flex items-center justify-between rounded-xl p-2.5 -mx-1 border ${
+              isDarkMode
+                ? "bg-cyan-500/10 border-cyan-500/20 text-cyan-300"
+                : "bg-cyan-50 border-cyan-200 text-cyan-800"
+            }`}>
+              <span className="text-xs font-bold flex items-center gap-1.5">
+                <Cable className="w-4 h-4 text-cyan-500" /> Kabel Dibutuhkan (+5%)
               </span>
-              <span className="text-lg font-mono font-bold text-noc-cyan">
+              <span className={`text-lg font-mono font-black ${isDarkMode ? "text-cyan-300" : "text-cyan-800"}`}>
                 {formatM(cableNeededM)}
               </span>
             </div>

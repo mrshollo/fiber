@@ -196,7 +196,7 @@ function MapSearchOverlay({ onFlyTo }: { onFlyTo: (coord: {lat: number, lng: num
   const displayResults = filtered.slice(0, 5);
 
   return (
-    <div className="absolute top-4 left-16 z-[1000] w-72">
+    <div className="absolute top-3 left-14 sm:left-16 z-[1000] w-[calc(100vw-76px)] sm:w-72">
       <div className="relative">
         <input
           type="text"
@@ -288,11 +288,11 @@ function MapResizeManager() {
  */
 function MapCableLegend() {
   const { cableColors, setCableColors } = useApp();
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <div className="absolute bottom-6 left-4 z-[1000] animate-fade-in pointer-events-auto">
-      <div className="bg-noc-panel/95 backdrop-blur-md border border-noc-border/80 rounded-xl shadow-2xl overflow-hidden min-w-[220px]">
+    <div className="absolute bottom-18 md:bottom-6 left-4 z-[990] animate-fade-in pointer-events-auto">
+      <div className="bg-noc-panel/95 backdrop-blur-md border border-noc-border/80 rounded-xl shadow-2xl overflow-hidden min-w-[200px] max-w-[240px]">
         {/* Header */}
         <div
           onClick={() => setIsExpanded(!isExpanded)}

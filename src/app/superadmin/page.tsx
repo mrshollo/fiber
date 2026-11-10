@@ -744,6 +744,23 @@ function SuperAdminCockpit({
       >
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex items-center gap-3">
+            {/* Dynamic Brand Logo & Name */}
+            <div className="flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={settings.appLogoUrl || "https://share-storage.bekasikab.go.id/public/logo-bekasikab.jpg"}
+                alt="Logo"
+                className="w-7 h-7 rounded-lg object-contain bg-white/10 p-0.5 border border-slate-700/50 shrink-0"
+              />
+              <span className={`font-bold text-xs sm:text-sm tracking-tight truncate max-w-[140px] sm:max-w-[200px] ${
+                isDarkMode ? "text-white" : "text-slate-900"
+              }`}>
+                {settings.appName || "BEKASI FIBER"}
+              </span>
+            </div>
+
+            <div className={`h-4 w-px hidden sm:block ${isDarkMode ? "bg-slate-800" : "bg-slate-200"}`} />
+
             <Link
               href="/dashboard"
               className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all group cursor-pointer shadow-sm ${
