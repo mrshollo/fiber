@@ -5,13 +5,13 @@ import { TileLayer } from "react-leaflet";
 import { Moon, Sun, Compass, Globe, Map as MapIcon } from "lucide-react";
 
 export type BasemapType =
-  | "carto-dark"
-  | "carto-light"
-  | "esri-street"
-  | "esri-sat"
   | "osm"
+  | "esri-street"
   | "esri-dark"
-  | "esri-light";
+  | "esri-light"
+  | "esri-sat"
+  | "carto-dark"
+  | "carto-light";
 
 interface BasemapConfig {
   id: BasemapType;
@@ -26,29 +26,17 @@ interface BasemapConfig {
 }
 
 export const BASEMAPS: Record<BasemapType, BasemapConfig> = {
-  "carto-dark": {
-    id: "carto-dark",
-    label: "Canvas Gelap (Dark Mode)",
-    shortLabel: "Gelap",
-    icon: Moon,
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png",
+  osm: {
+    id: "osm",
+    label: "OpenStreetMap (Standar)",
+    shortLabel: "OSM",
+    icon: MapIcon,
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: ["a", "b", "c", "d"],
-    maxZoom: 20,
-    maxNativeZoom: 20,
-  },
-  "carto-light": {
-    id: "carto-light",
-    label: "Canvas Terang (Light Mode)",
-    shortLabel: "Terang",
-    icon: Sun,
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: ["a", "b", "c", "d"],
-    maxZoom: 20,
-    maxNativeZoom: 20,
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    subdomains: ["a", "b", "c"],
+    maxZoom: 19,
+    maxNativeZoom: 19,
   },
   "esri-street": {
     id: "esri-street",
@@ -58,8 +46,30 @@ export const BASEMAPS: Record<BasemapType, BasemapConfig> = {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ",
     subdomains: ["a", "b", "c"],
-    maxZoom: 20,
+    maxZoom: 19,
     maxNativeZoom: 19,
+  },
+  "esri-dark": {
+    id: "esri-dark",
+    label: "Canvas Gelap (Dark Mode)",
+    shortLabel: "Gelap",
+    icon: Moon,
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+    subdomains: ["a", "b", "c"],
+    maxZoom: 19,
+    maxNativeZoom: 16,
+  },
+  "esri-light": {
+    id: "esri-light",
+    label: "Canvas Terang (Light Mode)",
+    shortLabel: "Terang",
+    icon: Sun,
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+    subdomains: ["a", "b", "c"],
+    maxZoom: 19,
+    maxNativeZoom: 16,
   },
   "esri-sat": {
     id: "esri-sat",
@@ -69,51 +79,41 @@ export const BASEMAPS: Record<BasemapType, BasemapConfig> = {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar",
     subdomains: ["a", "b", "c"],
-    maxZoom: 20,
+    maxZoom: 19,
     maxNativeZoom: 19,
   },
-  osm: {
-    id: "osm",
-    label: "OpenStreetMap",
+  // Backward-compatible aliases for any legacy state referencing carto
+  "carto-dark": {
+    id: "carto-dark",
+    label: "Canvas Gelap (Dark Mode)",
+    shortLabel: "Gelap",
+    icon: Moon,
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+    subdomains: ["a", "b", "c"],
+    maxZoom: 19,
+    maxNativeZoom: 16,
+  },
+  "carto-light": {
+    id: "carto-light",
+    label: "OpenStreetMap (Terang)",
     shortLabel: "OSM",
     icon: MapIcon,
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     subdomains: ["a", "b", "c"],
-    maxZoom: 20,
+    maxZoom: 19,
     maxNativeZoom: 19,
-  },
-  "esri-dark": {
-    id: "esri-dark",
-    label: "ESRI Canvas Gelap",
-    shortLabel: "ESRI Gelap",
-    icon: Moon,
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
-    subdomains: ["a", "b", "c"],
-    maxZoom: 20,
-    maxNativeZoom: 16,
-  },
-  "esri-light": {
-    id: "esri-light",
-    label: "ESRI Canvas Terang",
-    shortLabel: "ESRI Terang",
-    icon: Sun,
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
-    subdomains: ["a", "b", "c"],
-    maxZoom: 20,
-    maxNativeZoom: 16,
   },
 };
 
 const VISIBLE_BASEMAPS: BasemapType[] = [
-  "carto-dark",
-  "carto-light",
-  "esri-street",
-  "esri-sat",
   "osm",
+  "esri-street",
+  "esri-dark",
+  "esri-light",
+  "esri-sat",
 ];
 
 interface MapTileLayerSwitcherProps {
@@ -129,14 +129,14 @@ export default function MapTileLayerSwitcher({
   onBasemapChange,
   showControl = true,
 }: MapTileLayerSwitcherProps) {
-  const defaultMap: BasemapType = isDarkMode ? "carto-dark" : "carto-light";
+  const defaultMap: BasemapType = isDarkMode ? "esri-dark" : "osm";
   const [currentBasemap, setCurrentBasemap] = useState<BasemapType>(
     initialBasemap || defaultMap
   );
 
   useEffect(() => {
     if (!initialBasemap) {
-      const syncMap: BasemapType = isDarkMode ? "carto-dark" : "carto-light";
+      const syncMap: BasemapType = isDarkMode ? "esri-dark" : "osm";
       setCurrentBasemap(syncMap);
       if (onBasemapChange) onBasemapChange(syncMap);
     }
@@ -147,16 +147,16 @@ export default function MapTileLayerSwitcher({
     if (onBasemapChange) onBasemapChange(id);
   };
 
-  const activeConfig = BASEMAPS[currentBasemap] || BASEMAPS["carto-dark"];
+  const activeConfig = BASEMAPS[currentBasemap] || BASEMAPS[isDarkMode ? "esri-dark" : "osm"];
 
   return (
     <>
       <TileLayer
-        key={activeConfig.id}
+        key={activeConfig.id + "-" + (activeConfig.url || "")}
         url={activeConfig.url}
         attribution={activeConfig.attribution}
         subdomains={activeConfig.subdomains || "abc"}
-        maxZoom={activeConfig.maxZoom || 20}
+        maxZoom={activeConfig.maxZoom || 19}
         maxNativeZoom={activeConfig.maxNativeZoom || 19}
       />
 
@@ -177,8 +177,8 @@ export default function MapTileLayerSwitcher({
               const Icon = item.icon;
               const isActive =
                 currentBasemap === key ||
-                (key === "carto-dark" && currentBasemap === "esri-dark") ||
-                (key === "carto-light" && currentBasemap === "esri-light");
+                (key === "esri-dark" && currentBasemap === "carto-dark") ||
+                (key === "osm" && currentBasemap === "carto-light");
 
               return (
                 <button
