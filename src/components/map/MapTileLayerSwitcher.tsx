@@ -47,7 +47,7 @@ export const BASEMAPS: Record<BasemapType, BasemapConfig> = {
     attribution: "Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ",
     subdomains: ["a", "b", "c"],
     maxZoom: 19,
-    maxNativeZoom: 19,
+    maxNativeZoom: 16,
   },
   "esri-dark": {
     id: "esri-dark",
