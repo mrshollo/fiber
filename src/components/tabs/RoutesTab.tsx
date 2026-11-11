@@ -485,7 +485,7 @@ export default function RoutesTab() {
                           className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm"
                           style={{ backgroundColor: routeColor }}
                         />
-                        <h4 className="text-sm font-semibold text-foreground truncate group-hover:text-noc-cyan transition-colors">
+                        <h4 className="text-xs font-semibold text-foreground truncate group-hover:text-noc-cyan transition-colors">
                           {route.name}
                         </h4>
                       </div>

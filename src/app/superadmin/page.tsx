@@ -1132,28 +1132,28 @@ function SuperAdminCockpit({
               }`}
             >
               <div className="overflow-x-auto">
-                <table className={`w-full text-left text-xs ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+                <table className={`w-full text-left text-[11px] ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
                   <thead
-                    className={`text-[11px] font-bold uppercase tracking-wider border-b transition-colors ${
+                    className={`text-[10px] font-semibold uppercase tracking-wider border-b transition-colors ${
                       isDarkMode
                         ? "bg-slate-950/80 text-slate-400 border-slate-800"
                         : "bg-slate-100 text-slate-600 border-slate-200"
                     }`}
                   >
                     <tr>
-                      <th className="py-3 px-4">Kode & Warna</th>
-                      <th className="py-3 px-4">Nama Rute Backbone</th>
-                      <th className="py-3 px-4">Jumlah Core</th>
-                      <th className="py-3 px-4">Tipe Instalasi</th>
-                      <th className="py-3 px-4">Panjang (km)</th>
-                      <th className="py-3 px-4">Titik Koordinat</th>
-                      <th className="py-3 px-4 text-right">Tindakan CRUD</th>
+                      <th className="py-2.5 px-3">Kode & Warna</th>
+                      <th className="py-2.5 px-3">Nama Rute Backbone</th>
+                      <th className="py-2.5 px-3">Jumlah Core</th>
+                      <th className="py-2.5 px-3">Tipe Instalasi</th>
+                      <th className="py-2.5 px-3">Panjang (km)</th>
+                      <th className="py-2.5 px-3">Titik Koordinat</th>
+                      <th className="py-2.5 px-3 text-right">Tindakan CRUD</th>
                     </tr>
                   </thead>
-                  <tbody className={`divide-y font-medium ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
+                  <tbody className={`divide-y font-normal ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
                     {filteredRoutes.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className={`py-8 text-center italic ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
+                        <td colSpan={7} className={`py-6 text-center italic text-[11px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                           Tidak ada rute fiber optik yang cocok dengan filter.
                         </td>
                       </tr>
@@ -1167,38 +1167,38 @@ function SuperAdminCockpit({
                             className={`cursor-pointer transition-colors ${
                               isHighlighted
                                 ? isDarkMode
-                                  ? "bg-cyan-950/40 border-l-2 border-l-cyan-400"
-                                  : "bg-cyan-50/70 border-l-2 border-l-cyan-600"
-                                : isDarkMode
-                                ? "hover:bg-slate-800/40"
-                                : "hover:bg-slate-50"
+                                ? "bg-cyan-950/40 border-l-2 border-l-cyan-400"
+                                : "bg-cyan-50/70 border-l-2 border-l-cyan-600"
+                              : isDarkMode
+                              ? "hover:bg-slate-800/40"
+                              : "hover:bg-slate-50"
                             }`}
                           >
-                            <td className="py-3 px-4 flex items-center gap-2">
+                            <td className="py-2 px-3 flex items-center gap-2">
                               <span
-                                className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0 shadow-sm"
+                                className="w-2.5 h-2.5 rounded-full border border-white/40 shrink-0 shadow-sm"
                                 style={{ backgroundColor: r.customColor || "#06b6d4" }}
                               />
                               <span
-                                className={`font-mono font-bold px-2 py-0.5 rounded border ${
+                                className={`font-mono font-medium text-[10px] px-1.5 py-0.5 rounded border ${
                                   isDarkMode
                                     ? "text-white bg-slate-800 border-slate-700"
-                                    : "text-slate-900 bg-slate-100 border-slate-300"
+                                    : "text-slate-800 bg-slate-100 border-slate-300"
                                 }`}
                               >
                                 {r.code}
                               </span>
                             </td>
-                            <td className="py-3 px-4">
-                              <p className={`font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{r.name}</p>
-                              <span className={`text-[10px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>ID: {r.id}</span>
+                            <td className="py-2 px-3">
+                              <p className={`font-medium text-[11px] leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>{r.name}</p>
+                              <span className={`text-[9px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>ID: {r.id}</span>
                             </td>
-                            <td className={`py-3 px-4 font-mono font-bold ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
+                            <td className={`py-2 px-3 font-mono font-medium text-[11px] ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
                               {r.fiberCount} Core
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-2 px-3">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1 border ${
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-medium tracking-wide uppercase inline-flex items-center gap-1 border ${
                                   r.installationType === "underground"
                                     ? isDarkMode
                                       ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
@@ -1211,27 +1211,27 @@ function SuperAdminCockpit({
                                 {r.installationType === "underground" ? "⛏️ Bawah Tanah" : "🗼 Kabel Udara"}
                               </span>
                             </td>
-                            <td className={`py-3 px-4 font-mono ${isDarkMode ? "text-slate-200" : "text-slate-700"}`}>
+                            <td className={`py-2 px-3 font-mono text-[11px] ${isDarkMode ? "text-slate-200" : "text-slate-700"}`}>
                               {formatKm(r.geoLengthKm || 0)}
                             </td>
-                            <td className={`py-3 px-4 font-mono ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                            <td className={`py-2 px-3 font-mono text-[10px] ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                               {r.points?.length || 0} Titik
                             </td>
-                            <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <td className="py-2 px-3 text-right space-x-1 whitespace-nowrap">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedRouteId(r.id);
                                   router.push("/dashboard");
                                 }}
-                                className={`px-2 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                   isDarkMode
                                     ? "bg-cyan-950/50 hover:bg-cyan-900 text-cyan-300 border-cyan-500/30"
                                     : "bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border-cyan-300"
                                 }`}
                                 title="Buka rute ini di Peta FO Dashboard"
                               >
-                                <ExternalLink className="w-3 h-3" />
+                                <ExternalLink className="w-2.5 h-2.5" />
                                 <span>Peta FO</span>
                               </button>
                               <button
@@ -1245,14 +1245,14 @@ function SuperAdminCockpit({
                                   setEditRouteColor(r.customColor || "#06b6d4");
                                   setEditRoutePoints(r.points || []);
                                 }}
-                                className={`px-2 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                   isDarkMode
                                     ? "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700"
                                     : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-300"
                                 }`}
                                 title="Edit Rute & Bentangan Peta"
                               >
-                                <Edit2 className="w-3 h-3 text-cyan-500" />
+                                <Edit2 className="w-2.5 h-2.5 text-cyan-500" />
                                 <span>Edit</span>
                               </button>
                               <button
@@ -1260,14 +1260,14 @@ function SuperAdminCockpit({
                                   e.stopPropagation();
                                   setDeletingRoute(r);
                                 }}
-                                className={`px-2 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                   isDarkMode
                                     ? "bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border-red-500/30"
                                     : "bg-red-50 hover:bg-red-100 text-red-700 hover:text-red-900 border-red-200"
                                 }`}
                                 title="Hapus Rute"
                               >
-                                <Trash2 className="w-3 h-3" />
+                                <Trash2 className="w-2.5 h-2.5" />
                                 <span>Hapus</span>
                               </button>
                             </td>
@@ -1917,28 +1917,28 @@ function SuperAdminCockpit({
               }`}
             >
               <div className="overflow-x-auto">
-                <table className={`w-full text-left text-xs ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+                <table className={`w-full text-left text-[11px] ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
                   <thead
-                    className={`text-[11px] font-bold uppercase tracking-wider border-b transition-colors ${
+                    className={`text-[10px] font-semibold uppercase tracking-wider border-b transition-colors ${
                       isDarkMode
                         ? "bg-slate-950/80 text-slate-400 border-slate-800"
                         : "bg-slate-100 text-slate-600 border-slate-200"
                     }`}
                   >
                     <tr>
-                      <th className="py-3 px-4">Tipe Aset</th>
-                      <th className="py-3 px-4">Nama Aset</th>
-                      <th className="py-3 px-4">Rute Terkait</th>
-                      <th className="py-3 px-4">Koordinat (Lat, Lng)</th>
-                      <th className="py-3 px-4">Slack Kabel</th>
-                      <th className="py-3 px-4">Jarak di Rute</th>
-                      <th className="py-3 px-4 text-right">Tindakan CRUD</th>
+                      <th className="py-2.5 px-3">Tipe Aset</th>
+                      <th className="py-2.5 px-3">Nama Aset</th>
+                      <th className="py-2.5 px-3">Rute Terkait</th>
+                      <th className="py-2.5 px-3">Koordinat (Lat, Lng)</th>
+                      <th className="py-2.5 px-3">Slack Kabel</th>
+                      <th className="py-2.5 px-3">Jarak di Rute</th>
+                      <th className="py-2.5 px-3 text-right">Tindakan CRUD</th>
                     </tr>
                   </thead>
-                  <tbody className={`divide-y font-medium ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
+                  <tbody className={`divide-y font-normal ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
                     {filteredAssets.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className={`py-8 text-center italic ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
+                        <td colSpan={7} className={`py-6 text-center italic text-[11px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                           Tidak ada aset fiber yang cocok dengan filter pencarian.
                         </td>
                       </tr>
@@ -1952,35 +1952,35 @@ function SuperAdminCockpit({
                               isDarkMode ? "hover:bg-slate-800/40" : "hover:bg-slate-50"
                             }`}
                           >
-                            <td className="py-3 px-4">
+                            <td className="py-2 px-3">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 border ${
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-medium tracking-wide uppercase inline-flex items-center gap-1 border ${
                                   isDarkMode
                                     ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
                                     : "bg-amber-100 text-amber-800 border-amber-300"
                                 }`}
                               >
-                                <Box className="w-3 h-3" />
+                                <Box className="w-2.5 h-2.5" />
                                 {a.type}
                               </span>
                             </td>
-                            <td className="py-3 px-4">
-                              <p className={`font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{a.name}</p>
-                              <span className={`text-[10px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>ID: {a.id}</span>
+                            <td className="py-2 px-3">
+                              <p className={`font-medium text-[11px] leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>{a.name}</p>
+                              <span className={`text-[9px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>ID: {a.id}</span>
                             </td>
-                            <td className={`py-3 px-4 font-mono font-medium ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
+                            <td className={`py-2 px-3 font-mono text-[11px] ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
                               {parentRoute ? `${parentRoute.name} (${parentRoute.code})` : a.routeId}
                             </td>
-                            <td className={`py-3 px-4 font-mono text-[11px] ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>
+                            <td className={`py-2 px-3 font-mono text-[10px] ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>
                               {a.lat.toFixed(5)}, {a.lng.toFixed(5)}
                             </td>
-                            <td className={`py-3 px-4 font-mono ${isDarkMode ? "text-purple-300" : "text-purple-700 font-semibold"}`}>
+                            <td className={`py-2 px-3 font-mono text-[11px] ${isDarkMode ? "text-purple-300" : "text-purple-700 font-semibold"}`}>
                               +{a.extraCableM} m
                             </td>
-                            <td className={`py-3 px-4 font-mono ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                            <td className={`py-2 px-3 font-mono text-[10px] ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                               {formatKm(a.distanceAlongKm || 0)}
                             </td>
-                            <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <td className="py-2 px-3 text-right space-x-1 whitespace-nowrap">
                               <button
                                 onClick={() => {
                                   setEditingAsset(a);
@@ -1991,26 +1991,26 @@ function SuperAdminCockpit({
                                   setEditAssetLng(a.lng);
                                   setEditAssetSlack(a.extraCableM);
                                 }}
-                                className={`px-2.5 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                   isDarkMode
                                     ? "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700"
                                     : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-300"
                                 }`}
                                 title="Edit Aset & Lokasi Peta"
                               >
-                                <Edit2 className="w-3 h-3 text-amber-500" />
+                                <Edit2 className="w-2.5 h-2.5 text-amber-500" />
                                 <span>Edit</span>
                               </button>
                               <button
                                 onClick={() => setDeletingAsset(a)}
-                                className={`px-2.5 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                   isDarkMode
                                     ? "bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border-red-500/30"
                                     : "bg-red-50 hover:bg-red-100 text-red-700 hover:text-red-900 border-red-200"
                                 }`}
                                 title="Hapus Aset"
                               >
-                                <Trash2 className="w-3 h-3" />
+                                <Trash2 className="w-2.5 h-2.5" />
                                 <span>Hapus</span>
                               </button>
                             </td>
@@ -2612,26 +2612,26 @@ function SuperAdminCockpit({
               }`}
             >
               <div className="overflow-x-auto">
-                <table className={`w-full text-left text-xs ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+                <table className={`w-full text-left text-[11px] ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
                   <thead
-                    className={`text-[11px] font-bold uppercase tracking-wider border-b transition-colors ${
+                    className={`text-[10px] font-semibold uppercase tracking-wider border-b transition-colors ${
                       isDarkMode
                         ? "bg-slate-950/80 text-slate-400 border-slate-800"
                         : "bg-slate-100 text-slate-600 border-slate-200"
                     }`}
                   >
                     <tr>
-                      <th className="py-3 px-4">Nama & Identitas</th>
-                      <th className="py-3 px-4">Email Login</th>
-                      <th className="py-3 px-4">Hak Akses (Role)</th>
-                      <th className="py-3 px-4">Status Akun</th>
-                      <th className="py-3 px-4 text-right">Tindakan CRUD</th>
+                      <th className="py-2.5 px-3">Nama & Identitas</th>
+                      <th className="py-2.5 px-3">Email Login</th>
+                      <th className="py-2.5 px-3">Hak Akses (Role)</th>
+                      <th className="py-2.5 px-3">Status Akun</th>
+                      <th className="py-2.5 px-3 text-right">Tindakan CRUD</th>
                     </tr>
                   </thead>
-                  <tbody className={`divide-y font-medium ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
+                  <tbody className={`divide-y font-normal ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
                     {filteredUsers.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className={`py-8 text-center italic ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
+                        <td colSpan={5} className={`py-6 text-center italic text-[11px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                           Tidak ada data pengguna yang cocok dengan pencarian.
                         </td>
                       </tr>
@@ -2643,9 +2643,9 @@ function SuperAdminCockpit({
                             isDarkMode ? "hover:bg-slate-800/40" : "hover:bg-slate-50"
                           }`}
                         >
-                          <td className="py-3 px-4 flex items-center gap-2.5">
+                          <td className="py-2 px-3 flex items-center gap-2">
                             <div
-                              className={`w-8 h-8 rounded-full border flex items-center justify-center font-bold text-xs ${
+                              className={`w-6 h-6 rounded-full border flex items-center justify-center font-bold text-[10px] ${
                                 isDarkMode
                                   ? "bg-gradient-to-br from-purple-500/20 to-indigo-500/20 border-purple-500/30 text-purple-300"
                                   : "bg-purple-100 border-purple-300 text-purple-800"
@@ -2654,14 +2654,14 @@ function SuperAdminCockpit({
                               {u.name.slice(0, 2).toUpperCase()}
                             </div>
                             <div>
-                              <p className={`font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{u.name}</p>
-                              <span className={`text-[10px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>ID #{u.id}</span>
+                              <p className={`font-medium text-[11px] leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>{u.name}</p>
+                              <span className={`text-[9px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>ID #{u.id}</span>
                             </div>
                           </td>
-                          <td className={`py-3 px-4 font-mono ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>{u.email}</td>
-                          <td className="py-3 px-4">
+                          <td className={`py-2 px-3 font-mono text-[10px] ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>{u.email}</td>
+                          <td className="py-2 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1 border ${
+                              className={`px-2 py-0.5 rounded-full text-[9px] font-medium tracking-wide uppercase inline-flex items-center gap-1 border ${
                                 u.role === "SUPER ADMIN"
                                   ? isDarkMode
                                     ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
@@ -2674,9 +2674,9 @@ function SuperAdminCockpit({
                               {u.role === "SUPER ADMIN" ? "👑 SUPER ADMIN" : "👤 USER"}
                             </span>
                           </td>
-                          <td className="py-3 px-4">
+                          <td className="py-2 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 border ${
+                              className={`px-2 py-0.5 rounded-full text-[9px] font-medium inline-flex items-center gap-1 border ${
                                 u.isActive
                                   ? isDarkMode
                                     ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
@@ -2690,7 +2690,7 @@ function SuperAdminCockpit({
                               {u.isActive ? "Aktif" : "Nonaktif"}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-right space-x-2">
+                          <td className="py-2 px-3 text-right space-x-1 whitespace-nowrap">
                             <button
                               onClick={() => {
                                 setEditingUser(u);
@@ -2699,27 +2699,27 @@ function SuperAdminCockpit({
                                 setEditUserActive(u.isActive);
                                 setEditUserPassword("");
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border ${
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                 isDarkMode
                                   ? "bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700"
                                   : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-300"
                               }`}
                               title="Edit Data User"
                             >
-                              <Edit2 className="w-3 h-3 text-cyan-500" />
+                              <Edit2 className="w-2.5 h-2.5 text-cyan-500" />
                               <span>Edit</span>
                             </button>
                             <button
                               onClick={() => setDeletingUser(u)}
                               disabled={u.email === user.email}
-                              className={`px-2.5 py-1 rounded-lg text-xs transition-colors inline-flex items-center gap-1 cursor-pointer border disabled:opacity-30 disabled:cursor-not-allowed ${
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border disabled:opacity-30 disabled:cursor-not-allowed ${
                                 isDarkMode
                                   ? "bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border-red-500/30"
                                   : "bg-red-50 hover:bg-red-100 text-red-700 hover:text-red-900 border-red-200"
                               }`}
                               title={u.email === user.email ? "Tidak dapat menghapus akun Anda sendiri" : "Hapus User"}
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="w-2.5 h-2.5" />
                               <span>Hapus</span>
                             </button>
                           </td>
@@ -3222,26 +3222,26 @@ function SuperAdminCockpit({
               }`}
             >
               <div className="overflow-x-auto">
-                <table className={`w-full text-left text-xs ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+                <table className={`w-full text-left text-[11px] ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
                   <thead
-                    className={`text-[11px] font-bold uppercase tracking-wider border-b transition-colors ${
+                    className={`text-[10px] font-semibold uppercase tracking-wider border-b transition-colors ${
                       isDarkMode
                         ? "bg-slate-950/80 text-slate-400 border-slate-800"
                         : "bg-slate-100 text-slate-600 border-slate-200"
                     }`}
                   >
                     <tr>
-                      <th className="py-3 px-4">Waktu & Tanggal</th>
-                      <th className="py-3 px-4">Super Admin / Pelaku</th>
-                      <th className="py-3 px-4">Entitas Terkait</th>
-                      <th className="py-3 px-4">Aksi CRUD</th>
-                      <th className="py-3 px-4">Rincian Perubahan (Diff)</th>
+                      <th className="py-2.5 px-3">Waktu & Tanggal</th>
+                      <th className="py-2.5 px-3">Super Admin / Pelaku</th>
+                      <th className="py-2.5 px-3">Entitas Terkait</th>
+                      <th className="py-2.5 px-3">Aksi CRUD</th>
+                      <th className="py-2.5 px-3">Rincian Perubahan (Diff)</th>
                     </tr>
                   </thead>
-                  <tbody className={`divide-y font-medium ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
+                  <tbody className={`divide-y font-normal ${isDarkMode ? "divide-slate-800/60" : "divide-slate-100"}`}>
                     {filteredAuditLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className={`py-8 text-center italic ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
+                        <td colSpan={5} className={`py-6 text-center italic text-[11px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                           {isLogsLoading ? "Memuat riwayat log..." : "Tidak ada log audit yang cocok dengan filter."}
                         </td>
                       </tr>
@@ -3257,16 +3257,16 @@ function SuperAdminCockpit({
                               isDarkMode ? "hover:bg-slate-800/40" : "hover:bg-slate-50"
                             }`}
                           >
-                            <td className="py-3 px-4 whitespace-nowrap">
-                              <span className={`font-semibold block ${isDarkMode ? "text-white" : "text-slate-900"}`}>{ts.relative}</span>
-                              <span className={`text-[10px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
+                            <td className="py-2 px-3 whitespace-nowrap">
+                              <span className={`font-medium text-[11px] block ${isDarkMode ? "text-white" : "text-slate-900"}`}>{ts.relative}</span>
+                              <span className={`text-[9px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
                                 {ts.exact} WIB · {ts.full}
                               </span>
                             </td>
-                            <td className="py-3 px-4">
+                            <td className="py-2 px-3">
                               <div className="flex items-center gap-2">
                                 <div
-                                  className={`w-7 h-7 rounded-full border flex items-center justify-center font-bold text-[10px] ${
+                                  className={`w-6 h-6 rounded-full border flex items-center justify-center font-bold text-[9px] ${
                                     isDarkMode
                                       ? "bg-purple-500/20 border-purple-500/30 text-purple-300"
                                       : "bg-purple-100 border-purple-300 text-purple-800"
@@ -3275,14 +3275,14 @@ function SuperAdminCockpit({
                                   {log.userName.slice(0, 2).toUpperCase() || "SA"}
                                 </div>
                                 <div>
-                                  <p className={`font-semibold leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>{log.userName}</p>
-                                  <p className={`text-[10px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>{log.userEmail}</p>
+                                  <p className={`font-medium text-[11px] leading-tight ${isDarkMode ? "text-white" : "text-slate-900"}`}>{log.userName}</p>
+                                  <p className={`text-[9px] font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>{log.userEmail}</p>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap">
+                            <td className="py-2 px-3 whitespace-nowrap">
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase mr-1.5 border ${
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-medium uppercase mr-1.5 border ${
                                   isDarkMode
                                     ? "bg-slate-800 text-slate-300 border-slate-700"
                                     : "bg-slate-100 text-slate-800 border-slate-300"
@@ -3290,11 +3290,11 @@ function SuperAdminCockpit({
                               >
                                 {log.entityType}
                               </span>
-                              <span className={`font-semibold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{log.entityName}</span>
+                              <span className={`font-medium text-[11px] ${isDarkMode ? "text-white" : "text-slate-900"}`}>{log.entityName}</span>
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap">
+                            <td className="py-2 px-3 whitespace-nowrap">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase inline-flex items-center gap-1 border ${
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-medium tracking-wide uppercase inline-flex items-center gap-1 border ${
                                   isCreate
                                     ? isDarkMode
                                       ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
@@ -3311,7 +3311,7 @@ function SuperAdminCockpit({
                                 {isCreate ? "TAMBAH" : isDelete ? "HAPUS" : "EDIT"}
                               </span>
                             </td>
-                            <td className={`py-3 px-4 leading-relaxed font-mono text-[11px] ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+                            <td className={`py-2 px-3 leading-relaxed font-mono text-[10px] ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
                               {log.details || "-"}
                             </td>
                           </tr>
