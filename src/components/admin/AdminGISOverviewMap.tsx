@@ -119,14 +119,14 @@ export default function AdminGISOverviewMap({
 
   return (
     <div className="relative isolate z-0 w-full rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-800 shadow-xl bg-slate-100 dark:bg-[#090d18]">
-      {/* Top Floating Mini Header */}
-      <div className="absolute top-3 left-3 z-[1000] flex items-center gap-2 pointer-events-none">
-        <div className="px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 shadow-lg flex items-center gap-2 pointer-events-auto">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-mono">
-            Peta Geospasial Kabupaten Bekasi
+      {/* Top Floating Mini Header (offset from Leaflet zoom controls on left-3) */}
+      <div className="absolute top-3 left-14 right-3 sm:right-auto z-[1000] flex items-center gap-2 pointer-events-none">
+        <div className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto max-w-full">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <span className="text-[10px] sm:text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-mono truncate">
+            Peta Geospasial Bekasi
           </span>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+          <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-mono shrink-0">
             ({routes.length} Rute · {assets.length} Aset)
           </span>
         </div>

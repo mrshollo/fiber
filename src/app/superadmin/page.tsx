@@ -738,47 +738,78 @@ function SuperAdminCockpit({
 
       {/* Top Banner Navigation */}
       <header
-        className={`sticky top-0 z-40 backdrop-blur-xl border-b px-4 lg:px-8 py-3 transition-all shadow-md ${
+        className={`sticky top-0 z-40 backdrop-blur-xl border-b px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3 transition-all shadow-md ${
           isDarkMode ? "bg-[#090e1c]/90 border-slate-800/80" : "bg-white/95 border-slate-200"
         }`}
       >
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+          {/* Top Bar: Brand & Mobile Quick Actions */}
+          <div className="flex items-center justify-between gap-2 w-full md:w-auto">
             {/* Dynamic Brand Logo & Name */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={settings.appLogoUrl || "https://share-storage.bekasikab.go.id/public/logo-bekasikab.jpg"}
                 alt="Logo"
-                className="w-7 h-7 rounded-lg object-contain bg-white/10 p-0.5 border border-slate-700/50 shrink-0"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain bg-white/10 p-0.5 border border-slate-700/50 shrink-0"
               />
-              <span className={`font-bold text-xs sm:text-sm tracking-tight truncate max-w-[140px] sm:max-w-[200px] ${
+              <span className={`font-extrabold text-xs sm:text-sm tracking-tight truncate max-w-[150px] sm:max-w-[220px] ${
                 isDarkMode ? "text-white" : "text-slate-900"
               }`}>
                 {settings.appName || "BEKASI FIBER"}
               </span>
             </div>
 
-            <div className={`h-4 w-px hidden sm:block ${isDarkMode ? "bg-slate-800" : "bg-slate-200"}`} />
+            {/* Mobile Actions: Back to Map, Theme Toggle, Logout */}
+            <div className="flex items-center gap-1.5 md:hidden shrink-0">
+              <Link
+                href="/dashboard"
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-all shadow-sm ${
+                  isDarkMode
+                    ? "bg-slate-800 text-cyan-300 border-slate-700 hover:bg-slate-700"
+                    : "bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100"
+                }`}
+                title="Kembali ke Peta FO"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Peta FO</span>
+              </Link>
 
-            <Link
-              href="/dashboard"
-              className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all group cursor-pointer shadow-sm ${
-                isDarkMode
-                  ? "bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700/60"
-                  : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-300"
-              }`}
-              id="btn-back-dashboard"
-              title="Kembali ke Tampilan Visual Peta FO GIS"
-            >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform text-cyan-500" />
-              <span>Kembali ke Peta FO</span>
-            </Link>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                  isDarkMode
+                    ? "text-amber-300 bg-amber-950/40 border-amber-500/30"
+                    : "text-purple-700 bg-purple-50 border-purple-200"
+                }`}
+                title="Ganti Mode"
+              >
+                {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
+              </button>
 
-            <div className={`h-4 w-px hidden sm:block ${isDarkMode ? "bg-slate-800" : "bg-slate-200"}`} />
+              <button
+                onClick={() => {
+                  localStorage.removeItem("noc-token");
+                  localStorage.removeItem("noc-user");
+                  router.push("/");
+                }}
+                className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                  isDarkMode
+                    ? "text-slate-400 hover:text-red-400 border-slate-800"
+                    : "text-slate-600 hover:text-red-600 border-slate-200"
+                }`}
+                title="Logout"
+              >
+                <Power className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
 
+          {/* Sub Row on Mobile / Right Group on Desktop */}
+          <div className="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-purple-500/40 text-purple-400 dark:text-purple-300 shadow-sm">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-purple-500/40 text-purple-600 dark:text-purple-300 shadow-sm shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
                 Pusat Master Data & Admin
               </span>
@@ -786,69 +817,83 @@ function SuperAdminCockpit({
                 / Akses Eksklusif Super Admin
               </span>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3 self-end md:self-auto">
-            <div className="text-right hidden sm:block">
-              <p className={`text-xs font-semibold ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>{user.name}</p>
-              <p className="text-[10px] text-purple-500 dark:text-purple-400 font-mono">ROLE: {user.role}</p>
+            {/* Desktop Actions */}
+            <div className="hidden md:flex items-center gap-3">
+              <div className="text-right">
+                <p className={`text-xs font-semibold ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>{user.name}</p>
+                <p className="text-[10px] text-purple-500 dark:text-purple-400 font-mono">ROLE: {user.role}</p>
+              </div>
+
+              <Link
+                href="/dashboard"
+                className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all group cursor-pointer shadow-sm ${
+                  isDarkMode
+                    ? "bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700/60"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-300"
+                }`}
+                id="btn-back-dashboard"
+                title="Kembali ke Tampilan Visual Peta FO GIS"
+              >
+                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform text-cyan-500" />
+                <span>Kembali ke Peta FO</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${
+                  isDarkMode
+                    ? "text-amber-300 hover:text-white bg-amber-950/40 hover:bg-amber-900/50 border-amber-500/30"
+                    : "text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 border-purple-200"
+                }`}
+                id="btn-superadmin-theme-toggle"
+                title={isDarkMode ? "Ganti ke Mode Terang (Light Mode)" : "Ganti ke Mode Gelap (Dark Mode)"}
+              >
+                {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
+                <span>{isDarkMode ? "Mode Terang" : "Mode Gelap"}</span>
+              </button>
+
+              <Link
+                href="/dashboard"
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 ${
+                  isDarkMode
+                    ? "text-cyan-300 hover:text-white bg-cyan-950/40 hover:bg-cyan-900/50 border-cyan-500/30"
+                    : "text-cyan-700 hover:text-cyan-900 bg-cyan-50 hover:bg-cyan-100 border-cyan-200"
+                }`}
+              >
+                <Network className="w-3.5 h-3.5 text-cyan-500" />
+                <span>Buka Map GIS</span>
+              </Link>
+
+              <button
+                onClick={() => {
+                  localStorage.removeItem("noc-token");
+                  localStorage.removeItem("noc-user");
+                  router.push("/");
+                }}
+                className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                  isDarkMode
+                    ? "text-slate-400 hover:text-red-400 hover:bg-red-500/10 border-slate-800"
+                    : "text-slate-600 hover:text-red-600 hover:bg-red-50 border-slate-200"
+                }`}
+                title="Logout"
+              >
+                <Power className="w-3.5 h-3.5" />
+              </button>
             </div>
-
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${
-                isDarkMode
-                  ? "text-amber-300 hover:text-white bg-amber-950/40 hover:bg-amber-900/50 border-amber-500/30"
-                  : "text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 border-purple-200"
-              }`}
-              id="btn-superadmin-theme-toggle"
-              title={isDarkMode ? "Ganti ke Mode Terang (Light Mode)" : "Ganti ke Mode Gelap (Dark Mode)"}
-            >
-              {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
-              <span className="hidden sm:inline">{isDarkMode ? "Mode Terang" : "Mode Gelap"}</span>
-            </button>
-
-            <Link
-              href="/dashboard"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 ${
-                isDarkMode
-                  ? "text-cyan-300 hover:text-white bg-cyan-950/40 hover:bg-cyan-900/50 border-cyan-500/30"
-                  : "text-cyan-700 hover:text-cyan-900 bg-cyan-50 hover:bg-cyan-100 border-cyan-200"
-              }`}
-            >
-              <Network className="w-3.5 h-3.5 text-cyan-500" />
-              <span className="hidden sm:inline">Buka Map GIS</span>
-            </Link>
-
-            <button
-              onClick={() => {
-                localStorage.removeItem("noc-token");
-                localStorage.removeItem("noc-user");
-                router.push("/");
-              }}
-              className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                isDarkMode
-                  ? "text-slate-400 hover:text-red-400 hover:bg-red-500/10 border-slate-800"
-                  : "text-slate-600 hover:text-red-600 hover:bg-red-50 border-slate-200"
-              }`}
-              title="Logout"
-            >
-              <Power className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
 
         {/* Global Main Tabs Navigation */}
         <div
-          className={`max-w-7xl mx-auto mt-3 pt-3 border-t flex items-center gap-2 overflow-x-auto ${
+          className={`max-w-7xl mx-auto mt-2 pt-2 sm:mt-3 sm:pt-3 border-t flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-1 ${
             isDarkMode ? "border-slate-800/80" : "border-slate-200"
           }`}
         >
           <button
             onClick={() => setMainTab("routes")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
               mainTab === "routes"
                 ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
                 : isDarkMode
@@ -857,16 +902,16 @@ function SuperAdminCockpit({
             }`}
             id="admin-tab-routes"
           >
-            <Network className="w-4 h-4 text-cyan-500" />
+            <Network className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-500" />
             <span>Kelola Rute FO</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-cyan-500/20 text-cyan-400 dark:text-cyan-300 border border-cyan-500/30">
+            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-cyan-500/20 text-cyan-400 dark:text-cyan-300 border border-cyan-500/30">
               {routes.length}
             </span>
           </button>
 
           <button
             onClick={() => setMainTab("assets")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
               mainTab === "assets"
                 ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
                 : isDarkMode
@@ -875,16 +920,16 @@ function SuperAdminCockpit({
             }`}
             id="admin-tab-assets"
           >
-            <MapPin className="w-4 h-4 text-amber-500" />
+            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
             <span>Kelola Aset FO</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/30">
+            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/30">
               {assets.length}
             </span>
           </button>
 
           <button
             onClick={() => setMainTab("users")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
               mainTab === "users"
                 ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
                 : isDarkMode
@@ -893,9 +938,9 @@ function SuperAdminCockpit({
             }`}
             id="admin-tab-users"
           >
-            <Users className="w-4 h-4 text-purple-500" />
+            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-500" />
             <span>Kelola Users</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-purple-500/20 text-purple-500 dark:text-purple-300 border border-purple-500/30">
+            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-purple-500/20 text-purple-500 dark:text-purple-300 border border-purple-500/30">
               {users.length}
             </span>
           </button>
@@ -905,7 +950,7 @@ function SuperAdminCockpit({
               setMainTab("logs");
               loadEditLogs();
             }}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
               mainTab === "logs"
                 ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
                 : isDarkMode
@@ -914,16 +959,16 @@ function SuperAdminCockpit({
             }`}
             id="admin-tab-logs"
           >
-            <History className="w-4 h-4 text-emerald-500" />
+            <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
             <span>Log Pengeditan</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">
+            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">
               {editLogs.length}
             </span>
           </button>
 
           <button
             onClick={() => setMainTab("settings")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
               mainTab === "settings"
                 ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
                 : isDarkMode
@@ -932,7 +977,7 @@ function SuperAdminCockpit({
             }`}
             id="admin-tab-settings"
           >
-            <Sliders className="w-4 h-4 text-pink-500" />
+            <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-500" />
             <span>Identitas & SEO</span>
             {hasUnsavedSettings && (
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
@@ -976,64 +1021,64 @@ function SuperAdminCockpit({
         {mainTab === "routes" && (
           <div className="space-y-6 animate-fade-in">
             {/* Header & Stats Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800 text-white"
                     : "bg-white border-slate-200 shadow-sm text-slate-800"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                   Total Rute FO
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-white" : "text-slate-900"}`}>{routes.length}</p>
-                <span className={`text-[10px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>Jalur Backbone Aktif</span>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-white" : "text-slate-900"}`}>{routes.length}</p>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>Jalur Backbone Aktif</span>
               </div>
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800"
                     : "bg-white border-slate-200 shadow-sm"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-semibold"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-semibold"}`}>
                   Total Panjang
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
                   {formatKm(routes.reduce((acc, r) => acc + (r.geoLengthKm || 0), 0))}
                 </p>
-                <span className={`text-[10px] ${isDarkMode ? "text-cyan-400/70" : "text-cyan-600"}`}>Panjang Kabel Terpetakan</span>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-cyan-400/70" : "text-cyan-600"}`}>Panjang Kabel Terpetakan</span>
               </div>
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800"
                     : "bg-white border-slate-200 shadow-sm"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-amber-400" : "text-amber-600 font-semibold"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-amber-400" : "text-amber-600 font-semibold"}`}>
                   Rute Kabel Udara
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-amber-300" : "text-amber-700"}`}>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-amber-300" : "text-amber-700"}`}>
                   {routes.filter((r) => (r.installationType || "aerial") === "aerial").length}
                 </p>
-                <span className={`text-[10px] ${isDarkMode ? "text-amber-400/70" : "text-amber-600"}`}>Jalur Tiang Udara</span>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-amber-400/70" : "text-amber-600"}`}>Jalur Tiang Udara</span>
               </div>
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800"
                     : "bg-white border-slate-200 shadow-sm"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-purple-400" : "text-purple-600 font-semibold"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-purple-400" : "text-purple-600 font-semibold"}`}>
                   Rute Bawah Tanah
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-purple-300" : "text-purple-700"}`}>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-purple-300" : "text-purple-700"}`}>
                   {routes.filter((r) => r.installationType === "underground").length}
                 </p>
-                <span className={`text-[10px] ${isDarkMode ? "text-purple-400/70" : "text-purple-600"}`}>Duct / Sub-surface</span>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-purple-400/70" : "text-purple-600"}`}>Duct / Sub-surface</span>
               </div>
             </div>
 
@@ -1069,13 +1114,13 @@ function SuperAdminCockpit({
 
             {/* Actions Bar */}
             <div
-              className={`border rounded-2xl p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+              className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition-all ${
                 isDarkMode
                   ? "bg-slate-900/70 border-slate-800"
                   : "bg-white border-slate-200 shadow-sm"
               }`}
             >
-              <div className="flex items-center gap-3 flex-1 max-w-md">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 flex-1 max-w-md">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -1115,7 +1160,7 @@ function SuperAdminCockpit({
                   ]);
                   setIsAddRouteOpen(true);
                 }}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-xs tracking-wide shadow-md border border-cyan-400/30 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-xs tracking-wide shadow-md border border-cyan-400/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 id="btn-add-route-modal"
               >
                 <Plus className="w-4 h-4" />
@@ -1743,64 +1788,64 @@ function SuperAdminCockpit({
         {mainTab === "assets" && (
           <div className="space-y-6 animate-fade-in">
             {/* Header & Stats Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800 text-white"
                     : "bg-white border-slate-200 shadow-sm text-slate-800"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
                   Total Aset FO
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-white" : "text-slate-900"}`}>{assets.length}</p>
-                <span className={`text-[10px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>Node di Jaringan</span>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-white" : "text-slate-900"}`}>{assets.length}</p>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>Node di Jaringan</span>
               </div>
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800"
                     : "bg-white border-slate-200 shadow-sm"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-amber-400" : "text-amber-600 font-semibold"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-amber-400" : "text-amber-600 font-semibold"}`}>
                   ODC & ODP
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-amber-300" : "text-amber-700"}`}>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-amber-300" : "text-amber-700"}`}>
                   {assets.filter((a) => a.type === "ODC" || a.type === "ODP").length}
                 </p>
-                <span className={`text-[10px] ${isDarkMode ? "text-amber-400/70" : "text-amber-600"}`}>Kotak Distribusi</span>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-amber-400/70" : "text-amber-600"}`}>Kotak Distribusi</span>
               </div>
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800"
                     : "bg-white border-slate-200 shadow-sm"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-semibold"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-cyan-400" : "text-cyan-600 font-semibold"}`}>
                   Joint Closure & Splice
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-cyan-300" : "text-cyan-700"}`}>
                   {assets.filter((a) => a.type === "Joint Closure" || a.type === "Repair Splice").length}
                 </p>
-                <span className={`text-[10px] ${isDarkMode ? "text-cyan-400/70" : "text-cyan-600"}`}>Titik Sambungan</span>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-cyan-400/70" : "text-cyan-600"}`}>Titik Sambungan</span>
               </div>
               <div
-                className={`border rounded-2xl p-4 backdrop-blur-xl transition-all ${
+                className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl transition-all ${
                   isDarkMode
                     ? "bg-slate-900/70 border-slate-800"
                     : "bg-white border-slate-200 shadow-sm"
                 }`}
               >
-                <span className={`text-xs font-medium ${isDarkMode ? "text-purple-400" : "text-purple-600 font-semibold"}`}>
+                <span className={`text-[11px] sm:text-xs font-medium ${isDarkMode ? "text-purple-400" : "text-purple-600 font-semibold"}`}>
                   Cadangan Slack Kabel
                 </span>
-                <p className={`text-2xl font-bold mt-1 ${isDarkMode ? "text-purple-300" : "text-purple-700"}`}>
+                <p className={`text-lg sm:text-2xl font-bold mt-1 tracking-tight truncate ${isDarkMode ? "text-purple-300" : "text-purple-700"}`}>
                   {assets.reduce((acc, a) => acc + (a.extraCableM || 0), 0)} m
                 </p>
-                <span className={`text-[10px] ${isDarkMode ? "text-purple-400/70" : "text-purple-600"}`}>Total Slack Terdata</span>
+                <span className={`text-[9px] sm:text-[10px] ${isDarkMode ? "text-purple-400/70" : "text-purple-600"}`}>Total Slack Terdata</span>
               </div>
             </div>
 
@@ -1836,14 +1881,14 @@ function SuperAdminCockpit({
 
             {/* Actions Bar */}
             <div
-              className={`border rounded-2xl p-4 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${
+              className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 transition-all ${
                 isDarkMode
                   ? "bg-slate-900/70 border-slate-800"
                   : "bg-white border-slate-200 shadow-sm"
               }`}
             >
-              <div className="flex flex-wrap items-center gap-3 flex-1">
-                <div className="relative min-w-[200px] flex-1">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 flex-1">
+                <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
@@ -1857,38 +1902,40 @@ function SuperAdminCockpit({
                     }`}
                   />
                 </div>
-                <select
-                  value={assetRouteFilter}
-                  onChange={(e) => setAssetRouteFilter(e.target.value)}
-                  className={`px-3 py-2 rounded-xl border text-xs focus:outline-none transition-colors ${
-                    isDarkMode
-                      ? "bg-slate-950/80 border-slate-800 text-white focus:border-amber-500"
-                      : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-amber-600"
-                  }`}
-                >
-                  <option value="ALL">Semua Rute</option>
-                  {routes.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} ({r.code})
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={assetTypeFilter}
-                  onChange={(e) => setAssetTypeFilter(e.target.value)}
-                  className={`px-3 py-2 rounded-xl border text-xs focus:outline-none transition-colors ${
-                    isDarkMode
-                      ? "bg-slate-950/80 border-slate-800 text-white focus:border-amber-500"
-                      : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-amber-600"
-                  }`}
-                >
-                  <option value="ALL">Semua Tipe Aset</option>
-                  {ASSET_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={assetRouteFilter}
+                    onChange={(e) => setAssetRouteFilter(e.target.value)}
+                    className={`flex-1 sm:flex-initial px-3 py-2 rounded-xl border text-xs focus:outline-none transition-colors ${
+                      isDarkMode
+                        ? "bg-slate-950/80 border-slate-800 text-white focus:border-amber-500"
+                        : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-amber-600"
+                    }`}
+                  >
+                    <option value="ALL">Semua Rute</option>
+                    {routes.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} ({r.code})
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={assetTypeFilter}
+                    onChange={(e) => setAssetTypeFilter(e.target.value)}
+                    className={`flex-1 sm:flex-initial px-3 py-2 rounded-xl border text-xs focus:outline-none transition-colors ${
+                      isDarkMode
+                        ? "bg-slate-950/80 border-slate-800 text-white focus:border-amber-500"
+                        : "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-amber-600"
+                    }`}
+                  >
+                    <option value="ALL">Semua Tipe Aset</option>
+                    {ASSET_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <button
@@ -1900,7 +1947,7 @@ function SuperAdminCockpit({
                   setNewAssetLng(107.1712);
                   setIsAddAssetOpen(true);
                 }}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold text-xs tracking-wide shadow-md border border-amber-400/30 transition-all flex items-center gap-2 cursor-pointer shrink-0"
+                className="w-full md:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold text-xs tracking-wide shadow-md border border-amber-400/30 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
                 id="btn-add-asset-modal"
               >
                 <Plus className="w-4 h-4" />
@@ -2557,13 +2604,13 @@ function SuperAdminCockpit({
 
             {/* Actions Bar */}
             <div
-              className={`border rounded-2xl p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+              className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition-all ${
                 isDarkMode
                   ? "bg-slate-900/70 border-slate-800"
                   : "bg-white border-slate-200 shadow-sm"
               }`}
             >
-              <div className="flex items-center gap-3 flex-1 max-w-md">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 flex-1 max-w-md">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -2595,7 +2642,7 @@ function SuperAdminCockpit({
 
               <button
                 onClick={() => setIsAddUserOpen(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs tracking-wide shadow-md border border-purple-400/30 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs tracking-wide shadow-md border border-purple-400/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 id="btn-add-user-modal"
               >
                 <UserPlus className="w-4 h-4" />
@@ -3160,13 +3207,13 @@ function SuperAdminCockpit({
 
             {/* Filter & Search Bar */}
             <div
-              className={`border rounded-2xl p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+              className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 transition-all ${
                 isDarkMode
                   ? "bg-slate-900/70 border-slate-800"
                   : "bg-white border-slate-200 shadow-sm"
               }`}
             >
-              <div className="flex items-center gap-3 flex-1 max-w-md">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 flex-1 max-w-md">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -3201,7 +3248,7 @@ function SuperAdminCockpit({
               <button
                 onClick={() => loadEditLogs()}
                 disabled={isLogsLoading}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto ${
+                className={`w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   isDarkMode
                     ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700"
                     : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300 shadow-xs"
@@ -3547,7 +3594,7 @@ function SuperAdminCockpit({
               {/* Form Controls (7 cols) */}
               <div className="lg:col-span-7 space-y-6">
                 <div
-                  className={`flex items-center gap-2 p-1.5 rounded-2xl border backdrop-blur-md overflow-x-auto transition-all ${
+                  className={`flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl border backdrop-blur-md overflow-x-auto scrollbar-none transition-all ${
                     isDarkMode
                       ? "bg-slate-900/90 border-slate-800 shadow-md"
                       : "bg-white border-slate-200 shadow-sm"

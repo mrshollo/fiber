@@ -313,23 +313,23 @@ export default function AdminAssetPickerMap({
             : "border-slate-300 bg-slate-100"
         }`}
       >
-        {/* Top Floating Badge */}
-        <div className="absolute top-3 left-3 right-3 z-[1000] flex items-center justify-between pointer-events-none">
+        {/* Top Floating Badge (offset from Leaflet zoom controls on left-3) */}
+        <div className="absolute top-3 left-14 right-3 z-[1000] flex items-center justify-between gap-2 pointer-events-none">
           <div
-            className={`px-3 py-1.5 rounded-xl backdrop-blur-md shadow-lg flex items-center gap-2 pointer-events-auto border transition-colors ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl backdrop-blur-md shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto border transition-colors ${
               isDarkMode
                 ? "bg-slate-900/95 border-slate-700/80 text-white"
                 : "bg-white/95 border-slate-300 text-slate-800"
             }`}
           >
-            <MapPin className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-xs font-mono font-bold">
+            <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-mono font-bold">
               {lat.toFixed(5)}, {lng.toFixed(5)}
             </span>
           </div>
 
           <div
-            className={`px-2.5 py-1.5 rounded-xl backdrop-blur-md text-[10px] font-medium pointer-events-auto flex items-center gap-1 border transition-colors ${
+            className={`hidden sm:flex px-2.5 py-1.5 rounded-xl backdrop-blur-md text-[10px] font-medium pointer-events-auto items-center gap-1 border transition-colors ${
               isDarkMode
                 ? "bg-amber-950/85 border-amber-500/40 text-amber-200"
                 : "bg-amber-50 border-amber-300 text-amber-800 shadow-sm"

@@ -263,30 +263,30 @@ export default function AdminRouteDrawerMap({
             : "border-slate-300 bg-slate-100"
         }`}
       >
-        {/* Top Floating Info Bar */}
-        <div className="absolute top-3 left-3 right-3 z-[1000] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div className="flex items-center gap-2 pointer-events-auto">
+        {/* Top Floating Info Bar (offset from Leaflet zoom controls on left-3) */}
+        <div className="absolute top-3 left-14 right-3 z-[1000] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+          <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
             <div
-              className={`px-3 py-1.5 rounded-xl backdrop-blur-md shadow-lg flex items-center gap-2 border transition-colors ${
+              className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl backdrop-blur-md shadow-lg flex items-center gap-1.5 sm:gap-2 border transition-colors ${
                 isDarkMode
                   ? "bg-slate-900/95 border-slate-700/80 text-white"
                   : "bg-white/95 border-slate-300 text-slate-800"
               }`}
             >
               <span
-                className="w-3 h-3 rounded-full shadow-sm"
+                className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shadow-sm shrink-0"
                 style={{ backgroundColor: color }}
               />
-              <span className="text-xs font-bold font-mono">
+              <span className="text-[11px] sm:text-xs font-bold font-mono">
                 {formatKm(lengthKm)}
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[9px] sm:text-[10px] text-slate-400 font-mono">
                 ({points.length} Titik)
               </span>
             </div>
 
             <div
-              className={`hidden sm:inline-flex px-2.5 py-1.5 rounded-xl backdrop-blur-md text-[10px] font-medium border transition-colors ${
+              className={`hidden md:inline-flex px-2.5 py-1.5 rounded-xl backdrop-blur-md text-[10px] font-medium border transition-colors ${
                 isDarkMode
                   ? "bg-cyan-950/80 border-cyan-500/40 text-cyan-200"
                   : "bg-cyan-50 border-cyan-300 text-cyan-800 shadow-sm"
@@ -297,12 +297,12 @@ export default function AdminRouteDrawerMap({
           </div>
 
           {/* Action Controls */}
-          <div className="flex items-center gap-1.5 pointer-events-auto">
+          <div className="flex items-center gap-1 sm:gap-1.5 pointer-events-auto">
             <button
               type="button"
               onClick={handleUndo}
               disabled={points.length === 0}
-              className={`px-2.5 py-1.5 rounded-xl backdrop-blur-md text-xs font-semibold flex items-center gap-1 shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border ${
+              className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl backdrop-blur-md text-[11px] sm:text-xs font-semibold flex items-center gap-1 shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border ${
                 isDarkMode
                   ? "bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border-slate-700/80"
                   : "bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-300"
@@ -317,7 +317,7 @@ export default function AdminRouteDrawerMap({
               type="button"
               onClick={handleClear}
               disabled={points.length === 0}
-              className={`px-2.5 py-1.5 rounded-xl backdrop-blur-md text-xs font-semibold flex items-center gap-1 shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border ${
+              className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl backdrop-blur-md text-[11px] sm:text-xs font-semibold flex items-center gap-1 shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer border ${
                 isDarkMode
                   ? "bg-red-950/80 hover:bg-red-900 text-red-300 hover:text-white border-red-500/40"
                   : "bg-red-50 hover:bg-red-100 text-red-700 hover:text-red-900 border-red-300"
