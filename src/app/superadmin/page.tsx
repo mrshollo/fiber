@@ -68,6 +68,7 @@ import {
   Map as MapIcon,
   ChevronDown,
   ChevronUp,
+  Menu,
 } from "lucide-react";
 
 // Dynamic map components (SSR disabled for Leaflet)
@@ -214,6 +215,7 @@ function SuperAdminCockpit({
 
   // Active Main Navigation Tab
   const [mainTab, setMainTab] = useState<"users" | "routes" | "assets" | "logs" | "settings">("routes");
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Notifications
   const [toast, setToast] = useState<{ type: "success" | "error" | "info"; message: string } | null>(null);
@@ -736,135 +738,155 @@ function SuperAdminCockpit({
       <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse" />
       <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
-      {/* Top Banner Navigation */}
+      {/* Top Banner Navigation: Unified Modern Navbar */}
       <header
-        className={`sticky top-0 z-40 backdrop-blur-xl border-b px-3 sm:px-4 lg:px-8 py-2.5 sm:py-3 transition-all shadow-md ${
-          isDarkMode ? "bg-[#090e1c]/90 border-slate-800/80" : "bg-white/95 border-slate-200"
+        className={`sticky top-0 z-40 backdrop-blur-xl border-b transition-all shadow-md ${
+          isDarkMode ? "bg-[#090e1c]/95 border-slate-800/80" : "bg-white/95 border-slate-200"
         }`}
       >
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
-          {/* Top Bar: Brand & Mobile Quick Actions */}
-          <div className="flex items-center justify-between gap-2 w-full md:w-auto">
-            {/* Dynamic Brand Logo & Name */}
-            <div className="flex items-center gap-2 min-w-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={settings.appLogoUrl || "https://share-storage.bekasikab.go.id/public/logo-bekasikab.jpg"}
-                alt="Logo"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain bg-white/10 p-0.5 border border-slate-700/50 shrink-0"
-              />
-              <span className={`font-extrabold text-xs sm:text-sm tracking-tight truncate max-w-[150px] sm:max-w-[220px] ${
-                isDarkMode ? "text-white" : "text-slate-900"
-              }`}>
-                {settings.appName || "BEKASI FIBER"}
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
+          {/* Main Top Row: Brand (Left), Desktop Nav Tabs (Center), Actions & Mobile Toggle (Right) */}
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
+            {/* Left: Brand Identity */}
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <Link href="/superadmin" className="flex items-center gap-2 min-w-0 shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={settings.appLogoUrl || "https://share-storage.bekasikab.go.id/public/logo-bekasikab.jpg"}
+                  alt="Logo"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain bg-white/10 p-0.5 border border-slate-700/50 shrink-0"
+                />
+                <span
+                  className={`font-extrabold text-xs sm:text-sm tracking-tight truncate max-w-[120px] xs:max-w-[160px] sm:max-w-[200px] ${
+                    isDarkMode ? "text-white" : "text-slate-900"
+                  }`}
+                >
+                  {settings.appName || "BEKASI FIBER"}
+                </span>
+              </Link>
+
+              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-300 shrink-0">
+                <ShieldCheck className="w-3 h-3 text-purple-500" />
+                <span>Super Admin</span>
               </span>
             </div>
 
-            {/* Mobile Actions: Back to Map, Theme Toggle, Logout */}
-            <div className="flex items-center gap-1.5 md:hidden shrink-0">
+            {/* Center: Desktop Navbar Tabs */}
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5" aria-label="Menu Superadmin">
+              {[
+                {
+                  id: "routes" as const,
+                  label: "Kelola Rute FO",
+                  icon: Network,
+                  color: "text-cyan-500",
+                  badge: routes.length,
+                  badgeColor: "bg-cyan-500/20 text-cyan-400 dark:text-cyan-300 border-cyan-500/30",
+                  action: () => setMainTab("routes"),
+                },
+                {
+                  id: "assets" as const,
+                  label: "Kelola Aset FO",
+                  icon: MapPin,
+                  color: "text-amber-500",
+                  badge: assets.length,
+                  badgeColor: "bg-amber-500/20 text-amber-500 dark:text-amber-300 border-amber-500/30",
+                  action: () => setMainTab("assets"),
+                },
+                {
+                  id: "users" as const,
+                  label: "Kelola Users",
+                  icon: Users,
+                  color: "text-purple-500",
+                  badge: users.length,
+                  badgeColor: "bg-purple-500/20 text-purple-500 dark:text-purple-300 border-purple-500/30",
+                  action: () => setMainTab("users"),
+                },
+                {
+                  id: "logs" as const,
+                  label: "Log Pengeditan",
+                  icon: History,
+                  color: "text-emerald-500",
+                  badge: editLogs.length,
+                  badgeColor: "bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border-emerald-500/30",
+                  action: () => {
+                    setMainTab("logs");
+                    loadEditLogs();
+                  },
+                },
+                {
+                  id: "settings" as const,
+                  label: "Identitas & SEO",
+                  icon: Sliders,
+                  color: "text-pink-500",
+                  badge: hasUnsavedSettings ? "●" : null,
+                  badgeColor: "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse",
+                  action: () => setMainTab("settings"),
+                },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = mainTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={tab.action}
+                    id={`admin-tab-${tab.id}`}
+                    className={`flex items-center gap-1.5 xl:gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-purple-600 text-white shadow-md shadow-purple-600/30 ring-1 ring-purple-400/50"
+                        : isDarkMode
+                        ? "text-slate-300 hover:text-white hover:bg-slate-800/70"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : tab.color}`} />
+                    <span>{tab.label}</span>
+                    {tab.badge !== null && (
+                      <span
+                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono border ${
+                          isActive
+                            ? "bg-white/20 text-white border-white/30"
+                            : tab.badgeColor
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Right: Quick Actions & Mobile Toggle */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 href="/dashboard"
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-all shadow-sm ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm ${
                   isDarkMode
                     ? "bg-slate-800 text-cyan-300 border-slate-700 hover:bg-slate-700"
                     : "bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100"
                 }`}
-                title="Kembali ke Peta FO"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Peta FO</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
-                  isDarkMode
-                    ? "text-amber-300 bg-amber-950/40 border-amber-500/30"
-                    : "text-purple-700 bg-purple-50 border-purple-200"
-                }`}
-                title="Ganti Mode"
-              >
-                {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
-              </button>
-
-              <button
-                onClick={() => {
-                  localStorage.removeItem("noc-token");
-                  localStorage.removeItem("noc-user");
-                  router.push("/");
-                }}
-                className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                  isDarkMode
-                    ? "text-slate-400 hover:text-red-400 border-slate-800"
-                    : "text-slate-600 hover:text-red-600 border-slate-200"
-                }`}
-                title="Logout"
-              >
-                <Power className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Sub Row on Mobile / Right Group on Desktop */}
-          <div className="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-gradient-to-r from-purple-500/20 to-indigo-500/20 border border-purple-500/40 text-purple-600 dark:text-purple-300 shadow-sm shrink-0">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
-                Pusat Master Data & Admin
-              </span>
-              <span className={`text-xs hidden xl:inline font-mono ${isDarkMode ? "text-slate-500" : "text-slate-400"}`}>
-                / Akses Eksklusif Super Admin
-              </span>
-            </div>
-
-            {/* Desktop Actions */}
-            <div className="hidden md:flex items-center gap-3">
-              <div className="text-right">
-                <p className={`text-xs font-semibold ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>{user.name}</p>
-                <p className="text-[10px] text-purple-500 dark:text-purple-400 font-mono">ROLE: {user.role}</p>
-              </div>
-
-              <Link
-                href="/dashboard"
-                className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all group cursor-pointer shadow-sm ${
-                  isDarkMode
-                    ? "bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700/60"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border-slate-300"
-                }`}
                 id="btn-back-dashboard"
                 title="Kembali ke Tampilan Visual Peta FO GIS"
               >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform text-cyan-500" />
-                <span>Kembali ke Peta FO</span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Peta FO</span>
               </Link>
 
               <button
                 type="button"
                 onClick={toggleTheme}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${
+                className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all flex items-center gap-1 text-xs font-semibold cursor-pointer ${
                   isDarkMode
-                    ? "text-amber-300 hover:text-white bg-amber-950/40 hover:bg-amber-900/50 border-amber-500/30"
-                    : "text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 border-purple-200"
+                    ? "text-amber-300 bg-amber-950/40 hover:bg-amber-900/50 border-amber-500/30"
+                    : "text-purple-700 bg-purple-50 hover:bg-purple-100 border-purple-200"
                 }`}
                 id="btn-superadmin-theme-toggle"
                 title={isDarkMode ? "Ganti ke Mode Terang (Light Mode)" : "Ganti ke Mode Gelap (Dark Mode)"}
               >
                 {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
-                <span>{isDarkMode ? "Mode Terang" : "Mode Gelap"}</span>
+                <span className="hidden xl:inline">{isDarkMode ? "Mode Terang" : "Mode Gelap"}</span>
               </button>
-
-              <Link
-                href="/dashboard"
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all flex items-center gap-1.5 ${
-                  isDarkMode
-                    ? "text-cyan-300 hover:text-white bg-cyan-950/40 hover:bg-cyan-900/50 border-cyan-500/30"
-                    : "text-cyan-700 hover:text-cyan-900 bg-cyan-50 hover:bg-cyan-100 border-cyan-200"
-                }`}
-              >
-                <Network className="w-3.5 h-3.5 text-cyan-500" />
-                <span>Buka Map GIS</span>
-              </Link>
 
               <button
                 onClick={() => {
@@ -872,118 +894,289 @@ function SuperAdminCockpit({
                   localStorage.removeItem("noc-user");
                   router.push("/");
                 }}
-                className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                className={`p-1.5 sm:p-2 rounded-xl border transition-colors cursor-pointer ${
                   isDarkMode
                     ? "text-slate-400 hover:text-red-400 hover:bg-red-500/10 border-slate-800"
                     : "text-slate-600 hover:text-red-600 hover:bg-red-50 border-slate-200"
                 }`}
                 title="Logout"
               >
-                <Power className="w-3.5 h-3.5" />
+                <Power className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </button>
+
+              {/* Mobile Hamburger Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
+                className={`lg:hidden p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1 ${
+                  isMobileNavOpen
+                    ? "bg-purple-600 text-white border-purple-500 shadow-sm"
+                    : isDarkMode
+                    ? "bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700"
+                    : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
+                }`}
+                aria-label="Toggle Menu Navigasi"
+                id="btn-mobile-nav-toggle"
+              >
+                {isMobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                <span className="text-[11px] font-bold hidden xs:inline">Menu</span>
               </button>
             </div>
           </div>
+
+          {/* Mobile Sub-Navbar: Sleek Segmented Strip (Sticky under header) */}
+          <div
+            className={`lg:hidden border-t py-1.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none px-0.5 ${
+              isDarkMode ? "border-slate-800/80" : "border-slate-200"
+            }`}
+          >
+            {[
+              {
+                id: "routes" as const,
+                shortLabel: "Rute FO",
+                icon: Network,
+                color: "text-cyan-500",
+                badge: routes.length,
+                action: () => setMainTab("routes"),
+              },
+              {
+                id: "assets" as const,
+                shortLabel: "Aset FO",
+                icon: MapPin,
+                color: "text-amber-500",
+                badge: assets.length,
+                action: () => setMainTab("assets"),
+              },
+              {
+                id: "users" as const,
+                shortLabel: "Users",
+                icon: Users,
+                color: "text-purple-500",
+                badge: users.length,
+                action: () => setMainTab("users"),
+              },
+              {
+                id: "logs" as const,
+                shortLabel: "Log",
+                icon: History,
+                color: "text-emerald-500",
+                badge: editLogs.length,
+                action: () => {
+                  setMainTab("logs");
+                  loadEditLogs();
+                },
+              },
+              {
+                id: "settings" as const,
+                shortLabel: "SEO",
+                icon: Sliders,
+                color: "text-pink-500",
+                badge: hasUnsavedSettings ? "●" : null,
+                action: () => setMainTab("settings"),
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = mainTab === tab.id;
+              return (
+                <button
+                  key={`m-${tab.id}`}
+                  type="button"
+                  onClick={tab.action}
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all shrink-0 cursor-pointer ${
+                    isActive
+                      ? "bg-purple-600 text-white shadow-xs ring-1 ring-purple-400/50"
+                      : isDarkMode
+                      ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : tab.color}`} />
+                  <span>{tab.shortLabel}</span>
+                  {tab.badge !== null && (
+                    <span
+                      className={`px-1 py-0.2 rounded-full text-[9px] font-mono ${
+                        isActive
+                          ? "bg-white/25 text-white"
+                          : isDarkMode
+                          ? "text-slate-400"
+                          : "text-slate-500"
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Global Main Tabs Navigation */}
-        <div
-          className={`max-w-7xl mx-auto mt-2 pt-2 sm:mt-3 sm:pt-3 border-t flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-1 ${
-            isDarkMode ? "border-slate-800/80" : "border-slate-200"
-          }`}
-        >
-          <button
-            onClick={() => setMainTab("routes")}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-              mainTab === "routes"
-                ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
-                : isDarkMode
-                ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+        {/* Mobile Slide-Down Menu Drawer */}
+        {isMobileNavOpen && (
+          <div
+            className={`lg:hidden border-t px-3 py-3 space-y-2.5 animate-fade-in shadow-2xl ${
+              isDarkMode
+                ? "bg-slate-950/98 border-slate-800"
+                : "bg-white/98 border-slate-200"
             }`}
-            id="admin-tab-routes"
           >
-            <Network className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-500" />
-            <span>Kelola Rute FO</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-cyan-500/20 text-cyan-400 dark:text-cyan-300 border border-cyan-500/30">
-              {routes.length}
-            </span>
-          </button>
+            {/* User Profile Info Card */}
+            <div
+              className={`p-2.5 rounded-xl border flex items-center justify-between text-xs ${
+                isDarkMode ? "bg-slate-900 border-slate-800" : "bg-slate-50 border-slate-200"
+              }`}
+            >
+              <div>
+                <p className={`font-bold ${isDarkMode ? "text-white" : "text-slate-900"}`}>{user.name}</p>
+                <p className="text-[10px] text-purple-500 dark:text-purple-400 font-mono">ROLE: {user.role}</p>
+              </div>
+              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-400 border border-purple-500/30">
+                Pusat Master Data & Admin
+              </span>
+            </div>
 
-          <button
-            onClick={() => setMainTab("assets")}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-              mainTab === "assets"
-                ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
-                : isDarkMode
-                ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            id="admin-tab-assets"
-          >
-            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
-            <span>Kelola Aset FO</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/30">
-              {assets.length}
-            </span>
-          </button>
+            {/* Rich Menu Items */}
+            <div className="space-y-1">
+              {[
+                {
+                  id: "routes" as const,
+                  label: "Kelola Rute FO",
+                  icon: Network,
+                  badge: routes.length,
+                  badgeColor: "bg-cyan-500/20 text-cyan-400 dark:text-cyan-300 border-cyan-500/30",
+                  desc: "Plotting jalur bentangan kabel & titik koordinat GIS",
+                  action: () => setMainTab("routes"),
+                },
+                {
+                  id: "assets" as const,
+                  label: "Kelola Aset FO",
+                  icon: MapPin,
+                  badge: assets.length,
+                  badgeColor: "bg-amber-500/20 text-amber-500 dark:text-amber-300 border-amber-500/30",
+                  desc: "Master ODC, ODP, PoP & Joint Closure terpasang",
+                  action: () => setMainTab("assets"),
+                },
+                {
+                  id: "users" as const,
+                  label: "Kelola Users",
+                  icon: Users,
+                  badge: users.length,
+                  badgeColor: "bg-purple-500/20 text-purple-500 dark:text-purple-300 border-purple-500/30",
+                  desc: "Manajemen akun teknisi NOC & administrator sistem",
+                  action: () => setMainTab("users"),
+                },
+                {
+                  id: "logs" as const,
+                  label: "Log Pengeditan",
+                  icon: History,
+                  badge: editLogs.length,
+                  badgeColor: "bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border-emerald-500/30",
+                  desc: "Audit trail riwayat penambahan, edit & hapus data",
+                  action: () => {
+                    setMainTab("logs");
+                    loadEditLogs();
+                  },
+                },
+                {
+                  id: "settings" as const,
+                  label: "Identitas & SEO",
+                  icon: Sliders,
+                  badge: hasUnsavedSettings ? "●" : null,
+                  badgeColor: "bg-amber-500/20 text-amber-400 border-amber-500/30 animate-pulse",
+                  desc: "Kustomisasi nama portal, logo, kontak & metadata",
+                  action: () => setMainTab("settings"),
+                },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = mainTab === tab.id;
+                return (
+                  <button
+                    key={`drawer-${tab.id}`}
+                    type="button"
+                    onClick={() => {
+                      tab.action();
+                      setIsMobileNavOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all cursor-pointer border ${
+                      isActive
+                        ? "bg-purple-600 text-white border-purple-500 shadow-md"
+                        : isDarkMode
+                        ? "bg-slate-900/60 hover:bg-slate-800 text-slate-300 border-slate-800/80"
+                        : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`p-2 rounded-lg shrink-0 ${
+                          isActive
+                            ? "bg-white/20 text-white"
+                            : isDarkMode
+                            ? "bg-slate-800 text-slate-300"
+                            : "bg-white text-slate-700 shadow-xs"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-xs truncate">{tab.label}</p>
+                        <p
+                          className={`text-[10px] truncate ${
+                            isActive
+                              ? "text-purple-100"
+                              : isDarkMode
+                              ? "text-slate-400"
+                              : "text-slate-500"
+                          }`}
+                        >
+                          {tab.desc}
+                        </p>
+                      </div>
+                    </div>
 
-          <button
-            onClick={() => setMainTab("users")}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-              mainTab === "users"
-                ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
-                : isDarkMode
-                ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            id="admin-tab-users"
-          >
-            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-500" />
-            <span>Kelola Users</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-purple-500/20 text-purple-500 dark:text-purple-300 border border-purple-500/30">
-              {users.length}
-            </span>
-          </button>
+                    {tab.badge !== null && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 ${
+                          isActive ? "bg-white/20 text-white" : tab.badgeColor
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-          <button
-            onClick={() => {
-              setMainTab("logs");
-              loadEditLogs();
-            }}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-              mainTab === "logs"
-                ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
-                : isDarkMode
-                ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            id="admin-tab-logs"
-          >
-            <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
-            <span>Log Pengeditan</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-mono bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">
-              {editLogs.length}
-            </span>
-          </button>
+            {/* Quick Action Buttons in Drawer */}
+            <div className="pt-2 border-t border-slate-800/40 grid grid-cols-2 gap-2">
+              <Link
+                href="/dashboard"
+                onClick={() => setIsMobileNavOpen(false)}
+                className={`flex items-center justify-center gap-1.5 p-2 rounded-xl text-xs font-semibold border ${
+                  isDarkMode
+                    ? "bg-slate-900 text-cyan-300 border-slate-800 hover:bg-slate-800"
+                    : "bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100"
+                }`}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Peta FO GIS</span>
+              </Link>
 
-          <button
-            onClick={() => setMainTab("settings")}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-              mainTab === "settings"
-                ? "bg-purple-600 text-white shadow-md ring-1 ring-purple-400"
-                : isDarkMode
-                ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-            id="admin-tab-settings"
-          >
-            <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-pink-500" />
-            <span>Identitas & SEO</span>
-            {hasUnsavedSettings && (
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            )}
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem("noc-token");
+                  localStorage.removeItem("noc-user");
+                  router.push("/");
+                }}
+                className="flex items-center justify-center gap-1.5 p-2 rounded-xl text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer"
+              >
+                <Power className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Content Area */}
