@@ -127,8 +127,9 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden absolute bottom-5 left-4 z-[1000] flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-semibold text-xs shadow-2xl border border-slate-700/80 backdrop-blur-md active:scale-95 transition-all cursor-pointer"
+            className="md:hidden absolute bottom-4 left-3 z-[1000] flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white font-semibold text-xs shadow-2xl border border-slate-700/80 backdrop-blur-md active:scale-95 transition-all cursor-pointer"
             aria-label="Buka Menu Jaringan FO"
+            id="btn-mobile-menu-toggle"
           >
             <Menu className="w-4 h-4 text-cyan-400" />
             <span>Menu FO</span>

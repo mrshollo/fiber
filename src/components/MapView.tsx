@@ -196,67 +196,81 @@ function MapSearchOverlay({ onFlyTo }: { onFlyTo: (coord: {lat: number, lng: num
   const displayResults = filtered.slice(0, 5);
 
   return (
-    <div className="absolute top-3 left-14 sm:left-16 z-[1000] w-[calc(100vw-76px)] sm:w-72">
-      <div className="relative">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setIsOpen(true);
-          }}
-          onFocus={() => setIsOpen(true)}
-          placeholder="Cari insiden atau aset..."
-          className="w-full bg-noc-panel/90 backdrop-blur-md border border-noc-border/50 text-foreground text-sm rounded-lg pl-10 pr-4 py-2.5 shadow-xl focus:outline-none focus:border-noc-cyan/50"
+    <>
+      {/* Invisible backdrop to dismiss search results on click outside */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-[1150] bg-transparent pointer-events-auto"
+          onClick={() => setIsOpen(false)}
         />
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-noc-text-secondary" />
-        {query && (
-          <button onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
-            <X className="w-3.5 h-3.5 text-noc-text-secondary hover:text-foreground" />
-          </button>
-        )}
-      </div>
+      )}
 
-      {isOpen && (query || displayResults.length > 0) && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-noc-panel/95 backdrop-blur-xl border border-noc-border/50 rounded-lg shadow-xl max-h-80 overflow-y-auto">
-          {displayResults.length === 0 ? (
-            <div className="p-3 text-xs text-noc-text-secondary text-center">Tidak ada hasil ditemukan.</div>
-          ) : (
-            <div className="p-1">
-              {displayResults.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    if (item.fault) {
-                      setFaultResult(item.fault);
-                    }
-                    onFlyTo({ lat: item.lat, lng: item.lng });
-                    setIsOpen(false);
-                    setQuery(item.title);
-                  }}
-                  className="w-full text-left p-2.5 hover:bg-noc-dark rounded-md transition-colors flex items-center justify-between"
-                >
-                  <div>
-                    <div className={`text-xs font-bold ${item.type === 'gangguan' ? 'text-red-500' : 'text-noc-cyan'}`}>
-                      {item.title}
-                    </div>
-                    <div className="text-[10px] text-noc-text-secondary mt-0.5">{item.subtitle}</div>
-                  </div>
-                  <div className="text-[10px] text-noc-text-secondary bg-noc-dark px-1.5 py-0.5 rounded">
-                    {item.badge}
-                  </div>
-                </button>
-              ))}
-              {filtered.length > 5 && (
-                <div className="p-2 text-center text-[10px] text-noc-text-secondary border-t border-noc-border/50">
-                  +{filtered.length - 5} hasil lainnya. Ketik untuk lebih spesifik.
-                </div>
-              )}
-            </div>
+      <div className="absolute top-3 left-14 sm:left-16 z-[1200] w-[calc(100vw-76px)] sm:w-72 pointer-events-auto">
+        <div className="relative">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setIsOpen(true);
+            }}
+            onFocus={() => setIsOpen(true)}
+            placeholder="Cari insiden atau aset..."
+            className="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-8 py-2 sm:py-2.5 shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+          />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           )}
         </div>
-      )}
-    </div>
+
+        {isOpen && (query || displayResults.length > 0) && (
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white/98 dark:bg-slate-900/98 backdrop-blur-xl border border-slate-300 dark:border-slate-700/80 rounded-xl shadow-2xl max-h-80 overflow-y-auto z-[2500]">
+            {displayResults.length === 0 ? (
+              <div className="p-3 text-xs text-slate-500 dark:text-slate-400 text-center">Tidak ada hasil ditemukan.</div>
+            ) : (
+              <div className="p-1">
+                {displayResults.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      if (item.fault) {
+                        setFaultResult(item.fault);
+                      }
+                      onFlyTo({ lat: item.lat, lng: item.lng });
+                      setIsOpen(false);
+                      setQuery(item.title);
+                    }}
+                    className="w-full text-left p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-between cursor-pointer"
+                  >
+                    <div>
+                      <div className={`text-xs font-bold ${item.type === 'gangguan' ? 'text-red-500' : 'text-cyan-600 dark:text-cyan-400'}`}>
+                        {item.title}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.subtitle}</div>
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                      {item.badge}
+                    </div>
+                  </button>
+                ))}
+                {filtered.length > 5 && (
+                  <div className="p-2 text-center text-[10px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+                    +{filtered.length - 5} hasil lainnya. Ketik untuk lebih spesifik.
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -285,93 +299,110 @@ function MapResizeManager() {
 
 /**
  * On-Map Cable Legend with Live Color Adjustment
+ * Opens UPWARDS so it never overlaps the bottom Menu FO button
  */
 function MapCableLegend() {
   const { cableColors, setCableColors } = useApp();
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <div className="absolute bottom-18 md:bottom-6 left-4 z-[990] animate-fade-in pointer-events-auto">
-      <div className="bg-noc-panel/95 backdrop-blur-md border border-noc-border/80 rounded-xl shadow-2xl overflow-hidden min-w-[200px] max-w-[240px]">
-        {/* Header */}
-        <div
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="p-2.5 px-3 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors border-b border-noc-border/50"
-        >
-          <div className="flex items-center gap-2">
-            <Palette className="w-3.5 h-3.5 text-noc-cyan" />
-            <span className="text-[10px] font-bold text-foreground uppercase tracking-widest">
-              Warna Kabel Jaringan
+    <div className="absolute bottom-16 sm:bottom-6 left-3 sm:left-4 z-[990] animate-fade-in pointer-events-auto">
+      {/* Popover Content (Opens UPWARDS) */}
+      {isExpanded && (
+        <div className="absolute bottom-full mb-2 left-0 w-60 bg-white/98 dark:bg-slate-900/98 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 rounded-xl shadow-2xl p-3 space-y-2.5 text-xs animate-fade-in z-[1000]">
+          <div className="flex items-center justify-between pb-1.5 border-b border-slate-200 dark:border-slate-800">
+            <span className="text-[10px] font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+              Warna Garis Kabel
             </span>
+            <button
+              onClick={() => setIsExpanded(false)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <button className="text-noc-text-secondary hover:text-foreground">
-            {isExpanded ? (
-              <ChevronDown className="w-3.5 h-3.5" />
-            ) : (
-              <ChevronUp className="w-3.5 h-3.5" />
-            )}
-          </button>
+
+          {/* Aerial Cable */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span
+                className="w-4 h-1.5 rounded-full inline-block shadow-sm"
+                style={{ backgroundColor: cableColors.aerial }}
+              />
+              <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                Kabel Atas (Udara)
+              </span>
+            </div>
+            <input
+              type="color"
+              value={cableColors.aerial}
+              onChange={(e) => setCableColors({ aerial: e.target.value })}
+              className="w-5 h-5 rounded cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-0"
+              title="Ubah warna kabel atas"
+              id="legend-color-aerial"
+            />
+          </div>
+
+          {/* Underground Cable */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span
+                className="w-4 h-1.5 rounded-full inline-block border border-dashed border-slate-400 shadow-sm"
+                style={{ backgroundColor: cableColors.underground }}
+              />
+              <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                Bawah Tanah (Duct)
+              </span>
+            </div>
+            <input
+              type="color"
+              value={cableColors.underground}
+              onChange={(e) => setCableColors({ underground: e.target.value })}
+              className="w-5 h-5 rounded cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-0"
+              title="Ubah warna kabel bawah tanah"
+              id="legend-color-underground"
+            />
+          </div>
+
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400">
+            <span>Klik swatch untuk atur</span>
+            <button
+              onClick={() =>
+                setCableColors({ aerial: "#06b6d4", underground: "#f97316" })
+              }
+              className="hover:text-cyan-500 flex items-center gap-1 transition-colors cursor-pointer"
+              title="Reset warna standar"
+            >
+              <RotateCcw className="w-2.5 h-2.5" /> Reset
+            </button>
+          </div>
         </div>
+      )}
 
-        {isExpanded && (
-          <div className="p-3 space-y-2.5 text-xs">
-            {/* Aerial Cable */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-4 h-1.5 rounded-full inline-block shadow-sm"
-                  style={{ backgroundColor: cableColors.aerial }}
-                />
-                <span className="text-[11px] font-medium text-foreground">
-                  Kabel Atas (Udara)
-                </span>
-              </div>
-              <input
-                type="color"
-                value={cableColors.aerial}
-                onChange={(e) => setCableColors({ aerial: e.target.value })}
-                className="w-5 h-5 rounded cursor-pointer border border-white/20 bg-transparent p-0"
-                title="Ubah warna kabel atas"
-                id="legend-color-aerial"
-              />
-            </div>
-
-            {/* Underground Cable */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-4 h-1.5 rounded-full inline-block border border-dashed border-white/40 shadow-sm"
-                  style={{ backgroundColor: cableColors.underground }}
-                />
-                <span className="text-[11px] font-medium text-foreground">
-                  Bawah Tanah (Duct)
-                </span>
-              </div>
-              <input
-                type="color"
-                value={cableColors.underground}
-                onChange={(e) => setCableColors({ underground: e.target.value })}
-                className="w-5 h-5 rounded cursor-pointer border border-white/20 bg-transparent p-0"
-                title="Ubah warna kabel bawah tanah"
-                id="legend-color-underground"
-              />
-            </div>
-
-            <div className="pt-2 border-t border-noc-border/50 flex items-center justify-between text-[9px] text-noc-text-secondary">
-              <span>Klik swatch untuk atur</span>
-              <button
-                onClick={() =>
-                  setCableColors({ aerial: "#06b6d4", underground: "#f97316" })
-                }
-                className="hover:text-noc-cyan flex items-center gap-1 transition-colors"
-                title="Reset warna standar"
-              >
-                <RotateCcw className="w-2.5 h-2.5" /> Reset
-              </button>
-            </div>
-          </div>
+      {/* Trigger Button Pill */}
+      <button
+        type="button"
+        onClick={() => setIsExpanded(!isExpanded)}
+        className={`px-2.5 py-1.5 rounded-xl backdrop-blur-md border shadow-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+          isExpanded
+            ? "bg-cyan-600 text-white border-cyan-500 shadow-cyan-600/20"
+            : "bg-white/95 dark:bg-slate-900/95 border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+        }`}
+        id="btn-cable-color-legend"
+      >
+        <Palette className="w-3.5 h-3.5 text-cyan-500" />
+        <span className="text-[10px] font-bold uppercase tracking-wider hidden sm:inline">
+          Warna Kabel
+        </span>
+        <span className="text-[10px] font-bold uppercase tracking-wider sm:hidden">
+          Kabel
+        </span>
+        {isExpanded ? (
+          <ChevronDown className="w-3 h-3 opacity-70" />
+        ) : (
+          <ChevronUp className="w-3 h-3 opacity-70" />
         )}
-      </div>
+      </button>
     </div>
   );
 }

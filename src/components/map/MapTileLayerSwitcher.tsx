@@ -162,7 +162,7 @@ export default function MapTileLayerSwitcher({
 
       {showControl && (
         <div
-          className="leaflet-bottom leaflet-right pointer-events-none !bottom-7 !right-3 z-[1000]"
+          className="leaflet-bottom leaflet-right pointer-events-none !bottom-8 sm:!bottom-7 !right-3 z-[1000]"
           style={{ position: "absolute" }}
         >
           <div
