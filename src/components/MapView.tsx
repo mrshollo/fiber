@@ -160,7 +160,7 @@ function MapFlyToManager({ searchFlyTo }: { searchFlyTo: {lat: number, lng: numb
 }
 
 function MapSearchOverlay({ onFlyTo }: { onFlyTo: (coord: {lat: number, lng: number}) => void }) {
-  const { incidents, assets, setFaultResult } = useApp();
+  const { incidents, assets, setFaultResult, isDarkMode } = useApp();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -216,7 +216,11 @@ function MapSearchOverlay({ onFlyTo }: { onFlyTo: (coord: {lat: number, lng: num
             }}
             onFocus={() => setIsOpen(true)}
             placeholder="Cari insiden atau aset..."
-            className="w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-8 py-2 sm:py-2.5 shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
+            className={`w-full backdrop-blur-md border rounded-xl pl-9 pr-8 py-2 sm:py-2.5 shadow-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition-colors text-xs sm:text-sm ${
+              isDarkMode
+                ? "bg-slate-900/95 border-slate-700/80 text-white placeholder-slate-400"
+                : "bg-white/95 border-slate-300 text-slate-800 placeholder-slate-400 shadow-sm"
+            }`}
           />
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           {query && (
@@ -231,9 +235,21 @@ function MapSearchOverlay({ onFlyTo }: { onFlyTo: (coord: {lat: number, lng: num
         </div>
 
         {isOpen && (query || displayResults.length > 0) && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white/98 dark:bg-slate-900/98 backdrop-blur-xl border border-slate-300 dark:border-slate-700/80 rounded-xl shadow-2xl max-h-80 overflow-y-auto z-[2500]">
+          <div
+            className={`absolute top-full left-0 right-0 mt-2 backdrop-blur-xl border rounded-xl shadow-2xl max-h-80 overflow-y-auto z-[2500] ${
+              isDarkMode
+                ? "bg-slate-900/98 border-slate-700/80 text-white"
+                : "bg-white/98 border-slate-200 text-slate-800 shadow-xl"
+            }`}
+          >
             {displayResults.length === 0 ? (
-              <div className="p-3 text-xs text-slate-500 dark:text-slate-400 text-center">Tidak ada hasil ditemukan.</div>
+              <div
+                className={`p-3 text-xs text-center ${
+                  isDarkMode ? "text-slate-400" : "text-slate-500"
+                }`}
+              >
+                Tidak ada hasil ditemukan.
+              </div>
             ) : (
               <div className="p-1">
                 {displayResults.map((item) => (
@@ -247,21 +263,51 @@ function MapSearchOverlay({ onFlyTo }: { onFlyTo: (coord: {lat: number, lng: num
                       setIsOpen(false);
                       setQuery(item.title);
                     }}
-                    className="w-full text-left p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-between cursor-pointer"
+                    className={`w-full text-left p-2.5 rounded-lg transition-colors flex items-center justify-between cursor-pointer ${
+                      isDarkMode
+                        ? "hover:bg-slate-800 text-slate-200"
+                        : "hover:bg-slate-100 text-slate-800"
+                    }`}
                   >
                     <div>
-                      <div className={`text-xs font-bold ${item.type === 'gangguan' ? 'text-red-500' : 'text-cyan-600 dark:text-cyan-400'}`}>
+                      <div
+                        className={`text-xs font-bold ${
+                          item.type === "gangguan"
+                            ? "text-red-500"
+                            : isDarkMode
+                            ? "text-cyan-400"
+                            : "text-cyan-600"
+                        }`}
+                      >
                         {item.title}
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{item.subtitle}</div>
+                      <div
+                        className={`text-[10px] mt-0.5 ${
+                          isDarkMode ? "text-slate-400" : "text-slate-500"
+                        }`}
+                      >
+                        {item.subtitle}
+                      </div>
                     </div>
-                    <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                    <div
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                        isDarkMode
+                          ? "text-slate-400 bg-slate-800 border-slate-700"
+                          : "text-slate-600 bg-slate-100 border-slate-200"
+                      }`}
+                    >
                       {item.badge}
                     </div>
                   </button>
                 ))}
                 {filtered.length > 5 && (
-                  <div className="p-2 text-center text-[10px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+                  <div
+                    className={`p-2 text-center text-[10px] border-t ${
+                      isDarkMode
+                        ? "text-slate-400 border-slate-800"
+                        : "text-slate-500 border-slate-200"
+                    }`}
+                  >
                     +{filtered.length - 5} hasil lainnya. Ketik untuk lebih spesifik.
                   </div>
                 )}
@@ -302,16 +348,30 @@ function MapResizeManager() {
  * Opens UPWARDS so it never overlaps the bottom Menu FO button
  */
 function MapCableLegend() {
-  const { cableColors, setCableColors } = useApp();
+  const { cableColors, setCableColors, isDarkMode } = useApp();
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <div className="absolute bottom-16 sm:bottom-6 left-3 sm:left-4 z-[990] animate-fade-in pointer-events-auto">
       {/* Popover Content (Opens UPWARDS) */}
       {isExpanded && (
-        <div className="absolute bottom-full mb-2 left-0 w-60 bg-white/98 dark:bg-slate-900/98 backdrop-blur-md border border-slate-300 dark:border-slate-700/80 rounded-xl shadow-2xl p-3 space-y-2.5 text-xs animate-fade-in z-[1000]">
-          <div className="flex items-center justify-between pb-1.5 border-b border-slate-200 dark:border-slate-800">
-            <span className="text-[10px] font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+        <div
+          className={`absolute bottom-full mb-2 left-0 w-60 backdrop-blur-md border rounded-xl shadow-2xl p-3 space-y-2.5 text-xs animate-fade-in z-[1000] ${
+            isDarkMode
+              ? "bg-slate-900/98 border-slate-700/80 text-white"
+              : "bg-white/98 border-slate-200 text-slate-800 shadow-xl"
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between pb-1.5 border-b ${
+              isDarkMode ? "border-slate-800" : "border-slate-200"
+            }`}
+          >
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wider ${
+                isDarkMode ? "text-white" : "text-slate-800"
+              }`}
+            >
               Warna Garis Kabel
             </span>
             <button
@@ -329,7 +389,11 @@ function MapCableLegend() {
                 className="w-4 h-1.5 rounded-full inline-block shadow-sm"
                 style={{ backgroundColor: cableColors.aerial }}
               />
-              <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <span
+                className={`text-[11px] font-medium ${
+                  isDarkMode ? "text-slate-200" : "text-slate-700"
+                }`}
+              >
                 Kabel Atas (Udara)
               </span>
             </div>
@@ -337,7 +401,9 @@ function MapCableLegend() {
               type="color"
               value={cableColors.aerial}
               onChange={(e) => setCableColors({ aerial: e.target.value })}
-              className="w-5 h-5 rounded cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-0"
+              className={`w-5 h-5 rounded cursor-pointer border bg-transparent p-0 ${
+                isDarkMode ? "border-slate-700" : "border-slate-300"
+              }`}
               title="Ubah warna kabel atas"
               id="legend-color-aerial"
             />
@@ -350,7 +416,11 @@ function MapCableLegend() {
                 className="w-4 h-1.5 rounded-full inline-block border border-dashed border-slate-400 shadow-sm"
                 style={{ backgroundColor: cableColors.underground }}
               />
-              <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <span
+                className={`text-[11px] font-medium ${
+                  isDarkMode ? "text-slate-200" : "text-slate-700"
+                }`}
+              >
                 Bawah Tanah (Duct)
               </span>
             </div>
@@ -358,13 +428,21 @@ function MapCableLegend() {
               type="color"
               value={cableColors.underground}
               onChange={(e) => setCableColors({ underground: e.target.value })}
-              className="w-5 h-5 rounded cursor-pointer border border-slate-300 dark:border-slate-700 bg-transparent p-0"
+              className={`w-5 h-5 rounded cursor-pointer border bg-transparent p-0 ${
+                isDarkMode ? "border-slate-700" : "border-slate-300"
+              }`}
               title="Ubah warna kabel bawah tanah"
               id="legend-color-underground"
             />
           </div>
 
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400">
+          <div
+            className={`pt-2 border-t flex items-center justify-between text-[9px] ${
+              isDarkMode
+                ? "border-slate-800 text-slate-400"
+                : "border-slate-200 text-slate-500"
+            }`}
+          >
             <span>Klik swatch untuk atur</span>
             <button
               onClick={() =>
@@ -386,7 +464,9 @@ function MapCableLegend() {
         className={`px-2.5 py-1.5 rounded-xl backdrop-blur-md border shadow-lg flex items-center gap-1.5 transition-all cursor-pointer ${
           isExpanded
             ? "bg-cyan-600 text-white border-cyan-500 shadow-cyan-600/20"
-            : "bg-white/95 dark:bg-slate-900/95 border-slate-300 dark:border-slate-700/80 text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            : isDarkMode
+            ? "bg-slate-900/95 border-slate-700/80 text-white hover:bg-slate-800"
+            : "bg-white/95 border-slate-300 text-slate-800 hover:bg-slate-100 shadow-sm"
         }`}
         id="btn-cable-color-legend"
       >
