@@ -1,36 +1,266 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# 🌐 BEKASI FIBER NOC
+### Enterprise GIS Optical Transport Network Mapping & Automated OTDR Fault Locator System
 
-First, run the development server:
+[![Next.js](https://img.shields.io/badge/Next.js-16.3.4-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.2.8-blue?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)](LICENSE)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+<p align="center">
+  <b>Sistem Pemetaan Jaringan Fiber Optik Terpadu & Penentuan Titik Putus Kabel Cerdas</b><br/>
+  Pemerintah Kabupaten Bekasi · Dinas Komunikasi, Informatika, Persandian dan Statistik (Diskominfosantik)
+</p>
+
+[Fitur Utama](#-fitur-utama) •
+[Arsitektur](#-arsitektur-sistem) •
+[Tech Stack](#-teknologi--dependensi) •
+[Instalasi](#-panduan-instalasi--menjalankan) •
+[Hak Akses](#-matriks-hak-akses-rbac) •
+[Basemap Tanpa API Key](#-arsitektur-peta-gis-100-gratis)
+
+---
+
+</div>
+
+## 📖 Tentang Bekasi Fiber NOC
+
+**BEKASI FIBER NOC** adalah platform *Network Operations Center (NOC)* berbasis sistem informasi geospasial (GIS) canggih yang dirancang untuk memetakan, mengelola, dan memonitor seluruh infrastruktur jaringan serat optik milik Pemerintah Kabupaten Bekasi secara *real-time*.
+
+Platform ini menggabungkan visualisasi peta geospasial berkecepatan tinggi dengan kalkulasi algoritma **OTDR (Optical Time-Domain Reflectometer)**, memungkinkan teknisi dan tim tanggap insiden untuk menentukan titik putus fisik kabel (*fiber cut*) secara presisi dalam hitungan detik hingga sub-meter di atas peta jalan.
+
+---
+
+## ✨ Fitur Utama
+
+### 1. 🗺️ Interactive GIS Optical Mapping Engine
+- **Visualisasi Multilayer Geospasial**: Menampilkan rute kabel udara (*aerial pole*) dan bawah tanah (*underground duct / manhole*) dengan garis putus-putus dan ketebalan dinamis.
+- **5 Basemap Gratis Berkualitas Tinggi**: Pilihan layer peta Jalan OSM, ESRI World Street, ESRI Satelit Resolusi Tinggi, CartoDB Positron (Terang), dan CartoDB Dark Matter (Gelap).
+- **Auto-Upscaling Engine**: Tile upscaling otomatis hingga zoom level 19 tanpa error *"Map data not yet available"*.
+- **Pencarian Cepat & Auto Fly-To**: Cari nama rute, kode kabel, ODC/ODP, Joint Closure, maupun insiden dengan transisi kamera halus.
+- **Kustomisasi Warna Kabel Langsung**: Pengaturan palet warna kabel udara dan kabel bawah tanah langsung di atas peta dengan penyimpanan instan.
+- **Dual Distance Metrics**: Perhitungan jarak geodetik murni (*geodesic geographic distance*) berdampingan dengan panjang fisik kabel aktual beserta *slack loop / spare*.
+
+### 2. ⚡ Automated OTDR Fault Locator (Penentu Titik Putus)
+- **Kalkulasi Titik Putus Presisi**: Masukkan jarak bacaan alat ukur OTDR (dalam meter/km), sistem otomatis memproyeksikan titik koordinat insiden di sepanjang lintasan kabel menggunakan algoritma Turf.js (`@turf/along` & `@turf/line-slice`).
+- **Analisis Dampak Aset**: Otomatis mendeteksi ODC, ODP, atau Joint Closure terdekat dari titik putus kabel.
+- **Estimasi Penanganan**: Menghitung sisa jarak ke ujung rute, segmen kabel yang terdampak, serta rekomendasi penempatan tim teknisi lapangan.
+
+### 3. 🛡️ Super Admin Cockpit & Master Data Center
+- **Interactive Route Plotter (Drawer Peta)**: Tambah dan ubah rute baru dengan mengeklik langsung pada peta, lengkap dengan fitur undo, reset, serta penghitungan panjang otomatis.
+- **Manajemen Aset Fiber (ODC, ODP, PoP, Joint Closure, Slack Loop)**: Plot aset langsung di peta dengan fitur **Snap to Cable** otomatis (`@turf/nearest-point-on-line`).
+- **Manajemen Pengguna & RBAC**: Kelola akun pengguna, reset password instan, dan kontrol status aktif.
+- **Audit Trail & Immutable Edit Logs**: Riwayat lengkap setiap penambahan, pembaruan, dan penghapusan data untuk kebutuhan audit NOC.
+- **Kustomisasi Identitas Portal & SEO**: Ubah nama aplikasi, logo, tagline, kontak darurat NOC, hingga metadata OpenGraph langsung melalui dashboard tanpa restart server.
+
+### 4. 📱 Antarmuka Responsif Mobile & Desktop
+- **Navbar Modern Terpadu**:
+  - *Desktop*: Satu baris navigasi elegan dengan menu modul di tengah, badge counter data, dan kontrol tema.
+  - *Mobile*: Header ringkas, sub-navbar tab horizontal ramah sentuhan, serta drawer geser animasi *(hamburger menu)*.
+- **Bebas Tabrakan UI**: Tata letak diuji pada layar ponsel (iPhone & Android) sehingga kontrol zoom, kotak pencarian, legenda kabel, dan tombol menu tidak saling menutupi.
+- **Dukungan Penuh Mode Terang (Light) & Gelap (Dark)**: Kontras tinggi yang nyaman di mata untuk pemantauan malam hari maupun survei lapangan siang hari.
+
+---
+
+## 🏗️ Arsitektur Sistem
+
+```mermaid
+graph TD
+    subgraph Client ["Frontend Layer (Next.js 16 + React 19)"]
+        UI["Modern Responsive UI / Navbar"]
+        Map["Leaflet GIS Viewport"]
+        Switcher["Basemap Layer Switcher"]
+        OTDR["OTDR Calculator Module"]
+        Admin["Super Admin Master Data Cockpit"]
+    end
+
+    subgraph GeoEngine ["Geospatial & Analysis Engine"]
+        TurfAlong["Turf.js Along (Fault Projection)"]
+        TurfSnap["Turf.js NearestPointOnLine (Asset Snap)"]
+        TurfLength["Geodesic Length & Slack Calc"]
+    end
+
+    subgraph Backend ["Server & API Layer (Next.js App Router)"]
+        AuthAPI["/api/auth (JWT & RBAC Guard)"]
+        RoutesAPI["/api/routes (Backbone FO CRUD)"]
+        AssetsAPI["/api/assets (ODC/ODP CRUD)"]
+        LogsAPI["/api/logs (Audit Trail Logger)"]
+        SettingsAPI["/api/settings (System Brand & SEO)"]
+    end
+
+    subgraph Storage ["Database Layer"]
+        PG[("PostgreSQL 16 Database")]
+    end
+
+    UI --> Backend
+    Map --> GeoEngine
+    OTDR --> TurfAlong
+    Admin --> TurfSnap
+    Backend --> PG
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🧰 Teknologi & Dependensi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Kategori | Teknologi | Deskripsi / Penggunaan |
+| :--- | :--- | :--- |
+| **Framework** | Next.js 16.3.4 (App Router) | Server-side rendering, API routes, dan dynamic font optimization |
+| **Frontend UI** | React 19.2.8 | Komponen UI reaktif berkinerja tinggi |
+| **Styling** | Tailwind CSS v4 | Styling berbasis utilitas modern dengan `@custom-variant dark` |
+| **Peta GIS** | Leaflet 1.9.4 & React-Leaflet 5 | Engine visualisasi peta interaktif web |
+| **Analisis Geospasial** | Turf.js 7.4.0 (`@turf/along`, `@turf/line-slice`, `@turf/nearest-point-on-line`) | Perhitungan koordinat putus kabel dan snapping aset |
+| **Database** | PostgreSQL 16 (`pg`) | Penyimpanan rute kabel, aset, pengguna, dan audit log |
+| **Autentikasi** | JWT (`jsonwebtoken`) & `bcryptjs` | Pengamanan sesi dan enkripsi kata sandi berbasis RBAC |
+| **Ikonografi** | Lucide React | Set ikon modern dan konsisten |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📁 Struktur Direktori Proyek
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+bekasi-fiber-noc/
+├── public/                     # Aset statis & logo instansi
+├── src/
+│   ├── app/                    # Next.js App Router Pages & API Endpoints
+│   │   ├── api/                # RESTful API Endpoints
+│   │   │   ├── assets/         # CRUD Aset Fiber (ODC, ODP, Closure)
+│   │   │   ├── auth/           # Login, Register, & Token Verification
+│   │   │   ├── incidents/      # Manajemen insiden gangguan kabel
+│   │   │   ├── init/           # Database migration & bootstrap data
+│   │   │   ├── logs/           # NOC Audit Trail Logs
+│   │   │   ├── routes/         # CRUD Rute Backbone & Geometri Jalur
+│   │   │   ├── settings/       # Pengaturan Identitas, Logo, & SEO
+│   │   │   └── users/          # Manajemen Pengguna & Hak Akses
+│   │   ├── dashboard/          # Halaman Utama Peta GIS & OTDR
+│   │   ├── superadmin/         # Portal Master Data & Pusat Kendali Admin
+│   │   ├── globals.css         # Tailwind CSS v4 & custom design tokens
+│   │   ├── layout.tsx          # Root Layout & Dynamic Metadata
+│   │   └── page.tsx            # Portal Login & Gate Masuk
+│   ├── components/             # Reusable UI & GIS Components
+│   │   ├── admin/              # Komponen Khusus Superadmin (Map Drawer, Plotter)
+│   │   ├── map/                # Switcher Basemap Multi-Layer & Fallback
+│   │   ├── tabs/               # Tab Konten (Routes, Assets, Users, OTDR, Calc)
+│   │   ├── MapView.tsx         # GIS Map Engine & Leaflet Container Utama
+│   │   ├── Sidebar.tsx         # Panel Navigasi & Kontrol Jaringan
+│   │   └── StatsBar.tsx        # Indikator Panjang Kabel & Spare
+│   ├── context/
+│   │   └── AppContext.tsx      # Global State Management (Tema, Rute, Aset, User)
+│   └── lib/                    # Helper Utilities & Database Client
+│       ├── audit.ts            # Audit logging helper
+│       ├── auth.ts             # JWT signing & role verification
+│       ├── db.ts               # PostgreSQL connection pool
+│       ├── format.ts           # Format angka, km, meter, & tanggal
+│       ├── geo.ts              # Rumus jarak geodesik & kalkulasi kabel
+│       ├── init-db.ts          # Skema database PostgreSQL
+│       └── types.ts            # TypeScript interface definitions
+├── .env.example                # Template environment variables
+├── package.json                # Project dependencies & scripts
+└── README.md                   # Dokumentasi proyek
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🚀 Panduan Instalasi & Menjalankan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 1. Prasyarat Sistem
+- **Node.js**: Versi `20.x` atau lebih baru
+- **Package Manager**: `npm` (atau `pnpm` / `yarn`)
+- **Database**: PostgreSQL versi `14+` atau database cloud (Supabase / Neon / Railway)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. Clone Repositori
+```bash
+git clone https://github.com/mrshollo/fiber.git
+cd fiber
+```
+
+### 3. Instalasi Dependensi
+```bash
+npm install
+```
+
+### 4. Konfigurasi Environment Variables
+Salin file `.env.example` menjadi `.env`:
+```bash
+cp .env.example .env
+```
+Sesuaikan konfigurasi koneksi database dan kunci JWT:
+```env
+# Database Configuration (PostgreSQL)
+PG_HOST=localhost
+PG_PORT=5432
+PG_USER=postgres
+PG_PASSWORD=password_database_anda
+PG_DATABASE=bekasi_fiber_noc
+
+# JWT Secret untuk Autentikasi Sesi
+JWT_SECRET=buat_kunci_rahasia_jwt_yang_sangat_aman_disini
+
+# Logo Brand Publik
+NEXT_PUBLIC_LOGO_URL=https://share-storage.bekasikab.go.id/public/logo-bekasikab.jpg
+```
+
+### 5. Inisialisasi Database
+Jalankan dev server, lalu sistem otomatis memverifikasi atau Anda dapat memanggil endpoint bootstrap data awal:
+```bash
+# Otomatis saat server dev pertama kali dijalankan atau panggil GET http://localhost:3000/api/init
+```
+
+### 6. Menjalankan Server Pengembangan
+```bash
+npm run dev
+```
+Buka browser dan akses:
+👉 **[http://localhost:3000](http://localhost:3000)**
+
+---
+
+## 🔐 Matriks Hak Akses (RBAC)
+
+Sistem mengadopsi kontrol akses berbasis peran *(Role-Based Access Control)*:
+
+| Fitur / Modul | Super Admin | Admin | User / Teknisi |
+| :--- | :---: | :---: | :---: |
+| Akses Visual Peta FO GIS | ✅ | ✅ | ✅ |
+| Penggunaan Kalkulator OTDR | ✅ | ✅ | ✅ |
+| Pencarian Aset & Rute | ✅ | ✅ | ✅ |
+| Kustomisasi Warna Kabel Peta | ✅ | ✅ | ✅ |
+| Tambah / Edit Rute FO Langsung di Peta | ✅ | ✅ | ❌ |
+| Tambah / Edit Aset (ODC/ODP) dengan Snap | ✅ | ✅ | ❌ |
+| Hapus Data Rute & Aset | ✅ | ❌ | ❌ |
+| Manajemen Pengguna (Tambah, Edit, Hapus) | ✅ | ❌ | ❌ |
+| Reset Password Pengguna | ✅ | ❌ | ❌ |
+| Lihat Audit Trail & Log Pengeditan | ✅ | ✅ | ❌ |
+| Kustomisasi Branding & Metadata SEO | ✅ | ❌ | ❌ |
+
+---
+
+## 🗺️ Arsitektur Peta GIS 100% Gratis
+
+Aplikasi ini dibangun dengan komitmen **zero-cost mapping**, tanpa ketergantungan pada Google Maps API atau Mapbox token berbayar:
+
+1. **OpenStreetMap (OSM Standard)**: Tile gratis komunitas global.
+2. **ESRI World Street Map**: Peta jalan detail dengan konfigurasi `maxNativeZoom: 16` dan client-side upscale otomatis hingga level 19 untuk mencegah error tile tidak ditemukan.
+3. **ESRI World Imagery (Satelit)**: Citra satelit resolusi tinggi asli hingga level 19 untuk memantau jalur kabel fisik dan kondisi vegetasi tiang.
+4. **CartoDB Positron & Dark Matter**: Peta monokrom vektor raster berkinerja tinggi untuk keterbacaan optimal pada siang maupun malam hari.
+
+---
+
+## 🛡️ Keamanan & Kepatuhan Data
+
+- Kata sandi dienkripsi menggunakan algoritma *salted hashing* **bcrypt**.
+- Setiap aksi modifikasi data (Create, Update, Delete) dicatat secara otomatis ke dalam tabel `edit_logs` lengkap dengan ID aktor, stempel waktu, dan detail perubahan.
+- Sanitasi input dan penggunaan *parameterized queries* pada PostgreSQL untuk mencegah serangan SQL Injection.
+
+---
+
+<div align="center">
+
+Dibuat dengan dedikasi untuk **Pemerintah Kabupaten Bekasi**  
+*Mewujudkan Infrastruktur Digital yang Handal, Tangguh, dan Terintegrasi Menuju Bekasi Smart Governance.*
+
+</div>
