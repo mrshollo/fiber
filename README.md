@@ -20,6 +20,7 @@
 [Arsitektur](#-arsitektur-sistem) •
 [Tech Stack](#-teknologi--dependensi) •
 [Instalasi](#-panduan-instalasi--menjalankan) •
+[Akun Default](#-akun-default-setelah-build-pertama) •
 [Hak Akses](#-matriks-hak-akses-rbac) •
 [Basemap Tanpa API Key](#-arsitektur-peta-gis-100-gratis)
 
@@ -56,13 +57,26 @@ Platform ini menggabungkan visualisasi peta geospasial berkecepatan tinggi denga
 - **Manajemen Pengguna & RBAC**: Kelola akun pengguna, reset password instan, dan kontrol status aktif.
 - **Audit Trail & Immutable Edit Logs**: Riwayat lengkap setiap penambahan, pembaruan, dan penghapusan data untuk kebutuhan audit NOC.
 - **Kustomisasi Identitas Portal & SEO**: Ubah nama aplikasi, logo, tagline, kontak darurat NOC, hingga metadata OpenGraph langsung melalui dashboard tanpa restart server.
+- **Alur Persetujuan Hapus Rute**: User hanya bisa mengajukan penghapusan rute miliknya (status `PENDING`); rute baru benar-benar dihapus setelah disetujui Super Admin.
+- **Panel Persetujuan di Super Admin**: Semua permintaan hapus tampil di panel kuning khusus di atas tabel rute, lengkap dengan tombol **Setujui** dan **Tolak**.
+- **Riwayat Versi Rute (Undo)**: Setiap edit dan hapus otomatis menyimpan snapshot data lama ke tabel `route_versions`, sehingga data bisa dipulihkan lewat ikon riwayat di daftar rute, termasuk rute yang sudah terlanjur dihapus.
+- **Pencarian Rute**: Filter cepat pada daftar rute berdasarkan nama, kode, atau tipe instalasi.
 
-### 4. 📱 Antarmuka Responsif Mobile & Desktop
+### 4. 👥 Multi-User Route Ownership
+- **Setiap user punya rute sendiri**: User biasa dapat membuat, mengedit, dan menambah aset pada rute FO miliknya sendiri.
+- **Aturan visibilitas dashboard**: User melihat rute miliknya sendiri **plus** rute buatan Super Admin (read-only, tidak bisa dihapus/diedit). Rute milik sesama user lain tidak ditampilkan.
+- **Super Admin melihat semua**: Seluruh rute dari semua user tampil di peta & tabel Super Admin, dengan badge `PENDING` untuk rute yang menunggu persetujuan hapus.
+- **Isolasi Kepemilikan**: Divalidasi di level API (`GET /api/routes`, `/api/assets` memfilter per user; `PATCH`/`DELETE` menolak 403 untuk rute orang lain), bukan hanya di tampilan.
+- **Deep Link Peta**: Tombol **Peta FO** pada tabel rute membuka dashboard dengan rute tersebut langsung terpilih dan ter-zoom (`/dashboard?route=<id>`).
+- **Kontrol Indexing Google**: Directive `robots` (`index, follow` / `noindex, follow` / `noindex, nofollow`) diatur dari menu Identitas & SEO dan langsung diterapkan ke metadata halaman.
+
+### 5. 📱 Antarmuka Responsif Mobile & Desktop
 - **Navbar Modern Terpadu**:
   - *Desktop*: Satu baris navigasi elegan dengan menu modul di tengah, badge counter data, dan kontrol tema.
-  - *Mobile*: Header ringkas, sub-navbar tab horizontal ramah sentuhan, serta drawer geser animasi *(hamburger menu)*.
+  - *Mobile & Tablet*: Header ringkas dengan satu tombol **Menu** yang membuka drawer geser berisi seluruh modul (ikon, deskripsi, dan badge counter), plus akses cepat ke Peta FO dan Logout.
 - **Bebas Tabrakan UI**: Tata letak diuji pada layar ponsel (iPhone & Android) sehingga kontrol zoom, kotak pencarian, legenda kabel, dan tombol menu tidak saling menutupi.
 - **Dukungan Penuh Mode Terang (Light) & Gelap (Dark)**: Kontras tinggi yang nyaman di mata untuk pemantauan malam hari maupun survei lapangan siang hari.
+- **Halaman Login Ringkas**: Form masuk terpusat dengan validasi, toggle tampil/sembunyi password, indikator status database, dan tautan bantuan akses ke administrator.
 
 ---
 
@@ -133,7 +147,7 @@ bekasi-fiber-noc/
 │   │   │   ├── incidents/      # Manajemen insiden gangguan kabel
 │   │   │   ├── init/           # Database migration & bootstrap data
 │   │   │   ├── logs/           # NOC Audit Trail Logs
-│   │   │   ├── routes/         # CRUD Rute Backbone & Geometri Jalur
+│   │   │   ├── routes/         # CRUD Rute Backbone, Geometri Jalur, Versi & Approval Hapus
 │   │   │   ├── settings/       # Pengaturan Identitas, Logo, & SEO
 │   │   │   └── users/          # Manajemen Pengguna & Hak Akses
 │   │   ├── dashboard/          # Halaman Utama Peta GIS & OTDR
@@ -219,23 +233,37 @@ Buka browser dan akses:
 
 ---
 
+## 🔑 Akun Default Setelah Build Pertama
+
+Saat aplikasi pertama kali dijalankan di device/server baru (database masih kosong), skema database dibuat otomatis dan dua akun bawaan di-*seed* oleh `src/lib/init-db.ts`:
+
+| Role | Email | Password Default |
+| :--- | :--- | :--- |
+| **SUPER ADMIN** | `superadmin@bekasifiber.id` | `superadmin123` |
+| **USER** | `user@bekasifiber.id` | `user123` |
+
+> ⚠️ **Wajib diganti sebelum dipakai di lingkungan produksi.** Akun hanya di-*seed* bila belum ada user dengan email/role tersebut, jadi mengubah password lewat menu **Kelola Users** tidak akan direset ulang saat server restart. Jangan lupa juga mengganti `JWT_SECRET` dan kredensial PostgreSQL di file `.env`.
+
+---
+
 ## 🔐 Matriks Hak Akses (RBAC)
 
 Sistem mengadopsi kontrol akses berbasis peran *(Role-Based Access Control)*:
 
-| Fitur / Modul | Super Admin | Admin | User / Teknisi |
-| :--- | :---: | :---: | :---: |
-| Akses Visual Peta FO GIS | ✅ | ✅ | ✅ |
-| Penggunaan Kalkulator OTDR | ✅ | ✅ | ✅ |
-| Pencarian Aset & Rute | ✅ | ✅ | ✅ |
-| Kustomisasi Warna Kabel Peta | ✅ | ✅ | ✅ |
-| Tambah / Edit Rute FO Langsung di Peta | ✅ | ✅ | ❌ |
-| Tambah / Edit Aset (ODC/ODP) dengan Snap | ✅ | ✅ | ❌ |
-| Hapus Data Rute & Aset | ✅ | ❌ | ❌ |
-| Manajemen Pengguna (Tambah, Edit, Hapus) | ✅ | ❌ | ❌ |
-| Reset Password Pengguna | ✅ | ❌ | ❌ |
-| Lihat Audit Trail & Log Pengeditan | ✅ | ✅ | ❌ |
-| Kustomisasi Branding & Metadata SEO | ✅ | ❌ | ❌ |
+| Fitur / Modul | Super Admin | User / Teknisi |
+| :--- | :---: | :---: |
+| Akses Visual Peta FO GIS | ✅ | ✅ |
+| Penggunaan Kalkulator OTDR | ✅ | ✅ |
+| Pencarian Aset & Rute | ✅ | ✅ |
+| Kustomisasi Warna Kabel Peta | ✅ | ✅ |
+| Tambah / Edit Rute FO Langsung di Peta | ✅ (semua rute) | ✅ (rute milik sendiri) |
+| Tambah / Edit Aset (ODC/ODP) dengan Snap | ✅ (semua rute) | ✅ (rute milik sendiri) |
+| Hapus Rute & Aset Milik Sendiri | ✅ Langsung | ⏳ Menunggu persetujuan |
+| Setujui / Tolak Permintaan Hapus Rute | ✅ | ❌ |
+| Manajemen Pengguna (Tambah, Edit, Hapus) | ✅ | ❌ |
+| Reset Password Pengguna | ✅ | ❌ |
+| Lihat Audit Trail & Log Pengeditan | ✅ | ❌ |
+| Kustomisasi Branding & Metadata SEO | ✅ | ❌ |
 
 ---
 
