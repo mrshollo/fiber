@@ -3,7 +3,8 @@ import bcrypt from "bcryptjs";
 
 /**
  * Initialize the database: create the database if not exists,
- * create tables, and seed default users.
+ * create tables and optionally bootstrap the first Super Admin from private
+ * environment variables. No reusable demo credentials are stored in source.
  */
 export async function initDatabase() {
   // First, connect without a database to create it if needed
@@ -180,34 +181,32 @@ export async function initDatabase() {
 
     console.log("[DB] Tables created/verified successfully");
 
-    // Seed Super Admin if not present
+    // Bootstrap the first Super Admin only when explicitly configured.
+    // Credentials stay in the operator's untracked .env, never in source/docs.
+    const bootstrapEmail = process.env.NOC_BOOTSTRAP_ADMIN_EMAIL?.trim();
+    const bootstrapPassword = process.env.NOC_BOOTSTRAP_ADMIN_PASSWORD;
     const superAdminCheck = await pool.query(
-      "SELECT id FROM users WHERE role = 'SUPER ADMIN' OR email = 'superadmin@bekasifiber.id'"
+      "SELECT id FROM users WHERE role = 'SUPER ADMIN'"
     );
-    if (superAdminCheck.rowCount === 0) {
-      const superHash = await bcrypt.hash("superadmin123", 10);
+    if (superAdminCheck.rowCount === 0 && bootstrapEmail && bootstrapPassword) {
+      if (bootstrapPassword.length < 12) {
+        throw new Error("NOC_BOOTSTRAP_ADMIN_PASSWORD must be at least 12 characters");
+      }
+      const emailCheck = await pool.query("SELECT id FROM users WHERE email = $1", [bootstrapEmail]);
+      if (emailCheck.rowCount && emailCheck.rowCount > 0) {
+        throw new Error("NOC_BOOTSTRAP_ADMIN_EMAIL already belongs to an existing account");
+      }
+      const superHash = await bcrypt.hash(bootstrapPassword, 12);
       await pool.query(
         `INSERT INTO users (email, password_hash, name, role, is_active)
-         VALUES ('superadmin@bekasifiber.id', $1, 'Super Admin', 'SUPER ADMIN', true)
-         ON CONFLICT (email) DO UPDATE SET role = 'SUPER ADMIN', is_active = true`,
-        [superHash]
+         VALUES ($1, $2, 'Super Admin', 'SUPER ADMIN', true)`,
+        [bootstrapEmail, superHash]
       );
-      console.log("[DB] Seeded default super admin (superadmin@bekasifiber.id / superadmin123)");
-    }
-
-    // Seed default standard user if not exist
-    const userCheck = await pool.query(
-      "SELECT id FROM users WHERE email = 'user@bekasifiber.id'"
-    );
-    if (userCheck.rowCount === 0) {
-      const userHash = await bcrypt.hash("user123", 10);
-      await pool.query(
-        `INSERT INTO users (email, password_hash, name, role, is_active)
-         VALUES ('user@bekasifiber.id', $1, 'NOC User Operator', 'USER', true)
-         ON CONFLICT (email) DO UPDATE SET role = 'USER', is_active = true`,
-        [userHash]
+      console.log("[DB] Bootstrapped first Super Admin from private environment configuration");
+    } else if (superAdminCheck.rowCount === 0) {
+      console.warn(
+        "[DB] No Super Admin exists. Configure NOC_BOOTSTRAP_ADMIN_EMAIL and NOC_BOOTSTRAP_ADMIN_PASSWORD in the private environment before initialization."
       );
-      console.log("[DB] Seeded default user (user@bekasifiber.id / user123)");
     }
 
     // Migrate any legacy roles to 'USER' so only 2 roles exist in the database

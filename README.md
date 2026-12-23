@@ -214,9 +214,19 @@ PG_DATABASE=bekasi_fiber_noc
 # JWT Secret untuk Autentikasi Sesi
 JWT_SECRET=buat_kunci_rahasia_jwt_yang_sangat_aman_disini
 
+# Opsional: hanya untuk membuat Super Admin pertama pada database kosong.
+# Isi hanya di .env lokal/private, jangan commit nilainya.
+NOC_BOOTSTRAP_ADMIN_EMAIL=
+NOC_BOOTSTRAP_ADMIN_PASSWORD=
+
 # Logo Brand Publik
 NEXT_PUBLIC_LOGO_URL=https://share-storage.bekasikab.go.id/public/logo-bekasikab.jpg
 ```
+Sebelum inisialisasi database pertama, isi email admin yang Anda kendalikan dan password acak yang unik (minimal 12 karakter) pada `.env`. Password acak dapat dibuat dengan Node.js:
+```bash
+node -e "console.log(require('node:crypto').randomBytes(24).toString('base64url'))"
+```
+`.env` sudah diabaikan Git. Jangan pernah mengisi nilai rahasia di `.env.example` atau mengunggah `.env` ke repositori.
 
 ### 5. Inisialisasi Database
 Jalankan dev server, lalu sistem otomatis memverifikasi atau Anda dapat memanggil endpoint bootstrap data awal:
@@ -233,16 +243,15 @@ Buka browser dan akses:
 
 ---
 
-## 🔑 Akun Default Setelah Build Pertama
+## 🔑 Akun Pertama dan Bootstrap Database
 
-Saat aplikasi pertama kali dijalankan di device/server baru (database masih kosong), skema database dibuat otomatis dan dua akun bawaan di-*seed* oleh `src/lib/init-db.ts`:
+Aplikasi **tidak menyediakan email/password default atau akun demo**. Pada database baru, inisialisasi hanya membuat skema. Untuk membuat Super Admin pertama, isi `NOC_BOOTSTRAP_ADMIN_EMAIL` dan `NOC_BOOTSTRAP_ADMIN_PASSWORD` secara privat di `.env` sebelum menjalankan `npm run dev` atau memanggil `/api/init`.
 
-| Role | Email | Password Default |
-| :--- | :--- | :--- |
-| **SUPER ADMIN** | `superadmin@bekasifiber.id` | `superadmin123` |
-| **USER** | `user@bekasifiber.id` | `user123` |
-
-> ⚠️ **Wajib diganti sebelum dipakai di lingkungan produksi.** Akun hanya di-*seed* bila belum ada user dengan email/role tersebut, jadi mengubah password lewat menu **Kelola Users** tidak akan direset ulang saat server restart. Jangan lupa juga mengganti `JWT_SECRET` dan kredensial PostgreSQL di file `.env`.
+- Gunakan alamat email yang Anda kendalikan dan password acak unik minimal 12 karakter.
+- Bootstrap hanya membuat akun ketika database belum memiliki Super Admin. Inisialisasi berikutnya tidak mengganti password atau membuat ulang akun.
+- Setelah login, buat akun **USER** dari menu **Kelola Users** bila dibutuhkan.
+- Database lama tidak diubah atau dihapus oleh perubahan ini. Jika sebelumnya memakai kredensial bootstrap bawaan yang pernah tersimpan di repositori, segera ganti password akun yang masih aktif melalui admin panel.
+- Jika kredensial lama sudah pernah di-push ke repositori publik, menghapus teks di commit terbaru saja tidak menghapusnya dari riwayat Git. Rotasi password dan rahasia terkait, lalu bersihkan riwayat repositori bila diperlukan.
 
 ---
 
