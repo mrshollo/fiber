@@ -79,9 +79,28 @@ export async function initDatabase() {
     await pool.query(`
       ALTER TABLE routes ADD COLUMN IF NOT EXISTS installation_type VARCHAR(50) NOT NULL DEFAULT 'aerial';
       ALTER TABLE routes ADD COLUMN IF NOT EXISTS custom_color VARCHAR(50);
+      ALTER TABLE routes ADD COLUMN IF NOT EXISTS delete_status VARCHAR(20) NOT NULL DEFAULT 'NONE';
+      ALTER TABLE routes ADD COLUMN IF NOT EXISTS delete_requested_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+      ALTER TABLE routes ADD COLUMN IF NOT EXISTS delete_requested_at TIMESTAMP WITH TIME ZONE;
     `);
 
     // Assets table
+    // Route version history (snapshot before every edit/delete)
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS route_versions (
+        id SERIAL PRIMARY KEY,
+        route_id VARCHAR(50) NOT NULL,
+        route_name VARCHAR(255) NOT NULL DEFAULT '',
+        route_code VARCHAR(100) NOT NULL DEFAULT '',
+        snapshot JSONB NOT NULL,
+        action VARCHAR(50) NOT NULL DEFAULT 'EDIT',
+        changed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        changed_by_name VARCHAR(255) NOT NULL DEFAULT '',
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_route_versions_route_id ON route_versions(route_id, created_at DESC);
+    `);
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS assets (
         id VARCHAR(50) PRIMARY KEY,

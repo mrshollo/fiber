@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { formatKm } from "@/lib/format";
 import type { FiberRoute, InstallationType } from "@/lib/types";
+import type { RouteVersion } from "@/lib/types";
 import {
   Pencil,
   X,
@@ -17,6 +18,11 @@ import {
   Edit2,
   Check,
   Shield,
+  Clock,
+  Trash2,
+  Search,
+  History,
+  RotateCcw as RestoreIcon,
 } from "lucide-react";
 
 const PRESET_COLORS = [
@@ -47,14 +53,55 @@ export default function RoutesTab() {
     addRoute,
     updateRoute,
     deleteRoute,
+    requestDeleteRoute,
+    cancelDeleteRoute,
     setSelectedRouteId,
     cableColors,
     setCableColors,
     userRole,
+    isRouteOwner,
+    loadRouteVersions,
+    restoreRouteVersion,
     isDarkMode,
   } = useApp();
 
   const isSuperAdmin = userRole === "SUPER ADMIN";
+
+  const [routeQuery, setRouteQuery] = useState("");
+
+  // Version History State
+  const [historyRoute, setHistoryRoute] = useState<FiberRoute | null>(null);
+  const [historyVersions, setHistoryVersions] = useState<RouteVersion[]>([]);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
+  const [restoringVersionId, setRestoringVersionId] = useState<number | null>(null);
+
+  const openHistory = async (route: FiberRoute) => {
+    setHistoryRoute(route);
+    setIsHistoryLoading(true);
+    const versions = await loadRouteVersions(route.id);
+    setHistoryVersions(versions);
+    setIsHistoryLoading(false);
+  };
+
+  const handleRestoreVersion = async (versionId: number) => {
+    if (!historyRoute) return;
+    setRestoringVersionId(versionId);
+    const res = await restoreRouteVersion(historyRoute.id, versionId);
+    setRestoringVersionId(null);
+    if (res.success) {
+      setHistoryRoute(null);
+      setHistoryVersions([]);
+    }
+  };
+  const filteredRoutes = routes.filter((r) => {
+    const q = routeQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      r.name.toLowerCase().includes(q) ||
+      r.code.toLowerCase().includes(q) ||
+      (r.installationType === "underground" ? "bawah tanah duct" : "kabel atas aerial").includes(q)
+    );
+  });
 
   const [routeName, setRouteName] = useState("");
   const [routeCode, setRouteCode] = useState("");
@@ -253,14 +300,18 @@ export default function RoutesTab() {
       )}
 
       {/* ===== Drawing Controls ===== */}
-      {!isSuperAdmin ? (
-        <div className="p-3 rounded-lg bg-noc-cyan/5 border border-noc-cyan/20 text-xs text-noc-text-secondary flex items-center gap-2.5">
+      <div>
+        <div className="p-3 mb-3 rounded-lg bg-noc-cyan/5 border border-noc-cyan/20 text-xs text-noc-text-secondary flex items-center gap-2.5">
           <Shield className="w-4 h-4 text-noc-cyan shrink-0" />
           <span>
-            <strong className="text-foreground">Mode User:</strong> Akses read-only. Pembuatan, pengeditan, dan penghapusan jalur rute dikhususkan untuk Super Admin.
+            <strong className="text-foreground">
+              {isSuperAdmin ? "Mode Super Admin:" : "Mode User:"}
+            </strong>{" "}
+            {isSuperAdmin
+              ? "Akses penuh ke semua rute FO milik seluruh pengguna, termasuk persetujuan permintaan hapus."
+              : "Anda dapat membuat dan mengelola rute FO milik Anda sendiri. Penghapusan rute menunggu persetujuan Super Admin."}
           </span>
         </div>
-      ) : (
         <div>
           <div className="flex items-center gap-2 mb-3">
             <button
@@ -315,7 +366,7 @@ export default function RoutesTab() {
             </div>
           )}
         </div>
-      )}
+      </div>
 
       {/* ===== Route Form when Drawing ===== */}
       {drawingMode && (
@@ -456,9 +507,41 @@ export default function RoutesTab() {
 
       {/* ===== All Routes List ===== */}
       <div>
-        <h3 className="text-[10px] text-noc-text-secondary uppercase tracking-widest mb-3 font-medium">
-          Daftar Jalur Rute ({routes.length})
-        </h3>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h3 className="text-[10px] text-noc-text-secondary uppercase tracking-widest font-medium">
+            Daftar Jalur Rute ({filteredRoutes.length}
+            {routeQuery ? ` / ${routes.length}` : ""})
+          </h3>
+          {routeQuery && (
+            <button
+              onClick={() => setRouteQuery("")}
+              className="text-[10px] text-noc-cyan hover:underline flex items-center gap-1"
+            >
+              <X className="w-3 h-3" /> Reset
+            </button>
+          )}
+        </div>
+
+        <div className="relative mb-3">
+          <Search className="w-3.5 h-3.5 text-noc-text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={routeQuery}
+            onChange={(e) => setRouteQuery(e.target.value)}
+            placeholder="Cari rute: nama, kode, atau tipe..."
+            className="noc-input text-xs pl-9 pr-8"
+            id="input-route-search"
+          />
+          {routeQuery && (
+            <button
+              onClick={() => setRouteQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-noc-text-secondary hover:text-foreground p-0.5"
+              aria-label="Hapus pencarian"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
 
         {routes.length === 0 ? (
           <div className="text-center py-8 text-xs text-noc-text-secondary/60 flex flex-col items-center">
@@ -466,11 +549,17 @@ export default function RoutesTab() {
             <p>Belum ada rute tersimpan.</p>
             <p>Klik &quot;Gambar Jalur Baru&quot; untuk mulai memetakan jaringan.</p>
           </div>
+        ) : filteredRoutes.length === 0 ? (
+          <div className="text-center py-8 text-xs text-noc-text-secondary/60 flex flex-col items-center">
+            <Search className="w-8 h-8 text-noc-text-secondary/50 mb-3" />
+            <p>Tidak ada rute yang cocok dengan &quot;{routeQuery}&quot;.</p>
+          </div>
         ) : (
           <div className="space-y-2">
-            {routes.map((route) => {
+            {filteredRoutes.map((route) => {
               const routeColor = getEffectiveRouteColor(route);
               const isUnderground = route.installationType === "underground";
+              const canManage = isSuperAdmin || isRouteOwner(route);
 
               return (
                 <div
@@ -494,33 +583,99 @@ export default function RoutesTab() {
                       </p>
                     </div>
 
-                    {isSuperAdmin && (
-                      <div className="flex items-center gap-1.5 ml-2">
-                        {/* Edit Route Button */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditModal(route);
-                          }}
-                          className="text-noc-text-secondary/60 hover:text-noc-cyan transition-colors p-1 rounded"
-                          title="Edit rute"
+                    <div className="flex items-center gap-1.5 ml-2">
+                      {!canManage && (
+                        <span
+                          className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-slate-500/10 text-noc-text-secondary border border-slate-500/20 flex items-center gap-1"
+                          title="Rute milik pengguna lain"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
+                          <Shield className="w-2.5 h-2.5" />
+                          Read-only
+                        </span>
+                      )}
 
-                        {/* Delete Route Button */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteRoute(route.id);
-                          }}
-                          className="text-noc-text-secondary/60 hover:text-red-400 transition-colors p-1 rounded"
-                          title="Hapus rute"
+                      {route.deleteStatus === "PENDING" && (
+                        <span
+                          className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center gap-1"
+                          title="Menunggu persetujuan Super Admin"
                         >
-                          ✕
-                        </button>
-                      </div>
-                    )}
+                          <Clock className="w-2.5 h-2.5" />
+                          Pending
+                        </span>
+                      )}
+
+                      {canManage && (
+                        <>
+                          {/* Version history */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openHistory(route);
+                            }}
+                            className="text-noc-text-secondary/60 hover:text-emerald-400 transition-colors p-1 rounded"
+                            title="Riwayat versi & pulihkan data lama"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Edit Route Button */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(route);
+                            }}
+                            className="text-noc-text-secondary/60 hover:text-noc-cyan transition-colors p-1 rounded"
+                            title="Edit rute"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Delete / Approval Button */}
+                          {isSuperAdmin ? (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteRoute(route.id);
+                              }}
+                              className={`transition-colors p-1 rounded ${
+                                route.deleteStatus === "PENDING"
+                                  ? "text-amber-500 hover:text-emerald-400"
+                                  : "text-noc-text-secondary/60 hover:text-red-400"
+                              }`}
+                              title={
+                                route.deleteStatus === "PENDING"
+                                  ? "Setujui permintaan hapus & hapus rute"
+                                  : "Hapus rute"
+                              }
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          ) : route.deleteStatus === "PENDING" ? (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                cancelDeleteRoute(route.id);
+                              }}
+                              className="text-amber-500 hover:text-slate-400 transition-colors p-1 rounded"
+                              title="Batalkan permintaan hapus"
+                            >
+                              ✕
+                            </button>
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                requestDeleteRoute(route.id);
+                              }}
+                              className="text-noc-text-secondary/60 hover:text-red-400 transition-colors p-1 rounded"
+                              title="Ajukan hapus rute (perlu persetujuan Super Admin)"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   {/* Route metadata & Type Badge */}
@@ -720,6 +875,90 @@ export default function RoutesTab() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===== Version History Modal ===== */}
+      {historyRoute && (
+        <div className="fixed inset-0 bg-black/70 z-[1500] flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-noc-panel border border-noc-border rounded-xl shadow-2xl flex flex-col max-h-[80vh]">
+            <div className="flex items-start justify-between gap-3 p-4 border-b border-noc-border">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <History className="w-4 h-4 text-emerald-400" />
+                  Riwayat Versi
+                </h3>
+                <p className="text-[11px] text-noc-text-secondary truncate mt-0.5">
+                  {historyRoute.name} · {historyRoute.code}
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setHistoryRoute(null);
+                  setHistoryVersions([]);
+                }}
+                className="text-noc-text-secondary hover:text-foreground p-1"
+                aria-label="Tutup riwayat"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+              {isHistoryLoading ? (
+                <div className="text-center py-8 text-xs text-noc-text-secondary">
+                  Memuat riwayat...
+                </div>
+              ) : historyVersions.length === 0 ? (
+                <div className="text-center py-8 text-xs text-noc-text-secondary/70">
+                  <History className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                  Belum ada versi tersimpan. Snapshot dibuat otomatis setiap rute diedit atau dihapus.
+                </div>
+              ) : (
+                historyVersions.map((v) => (
+                  <div
+                    key={v.id}
+                    className="p-2.5 rounded-lg bg-noc-dark/50 border border-noc-border/50 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                            v.action === "DELETE"
+                              ? "bg-red-500/15 text-red-400 border border-red-500/30"
+                              : v.action === "BEFORE_RESTORE"
+                              ? "bg-purple-500/15 text-purple-400 border border-purple-500/30"
+                              : "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+                          }`}
+                        >
+                          {v.action === "DELETE" ? "Dihapus" : v.action === "BEFORE_RESTORE" ? "Sebelum Restore" : "Edit"}
+                        </span>
+                        <span className="text-[11px] font-semibold text-foreground truncate">
+                          {v.snapshot.name}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-noc-text-secondary mt-0.5">
+                        {new Date(v.createdAt).toLocaleString("id-ID")} · {v.changedByName || "-"} ·{" "}
+                        {v.snapshot.fiberCount}F · {formatKm(v.snapshot.geoLengthKm)} ·{" "}
+                        {v.snapshot.points?.length || 0} pts
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => handleRestoreVersion(v.id)}
+                      disabled={restoringVersionId !== null}
+                      className="btn-outline text-[10px] py-1 px-2 disabled:opacity-40 flex items-center gap-1 shrink-0"
+                      title="Kembalikan rute ke versi ini"
+                    >
+                      <RestoreIcon
+                        className={`w-3 h-3 ${restoringVersionId === v.id ? "animate-spin" : ""}`}
+                      />
+                      Pulihkan
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}

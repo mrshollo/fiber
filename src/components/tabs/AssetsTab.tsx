@@ -28,6 +28,8 @@ const AssetIcon = ({ type, className }: { type: AssetType; className?: string })
 };
 
 export default function AssetsTab() {
+
+  
   const {
     selectedRoute,
     selectedRouteId,
@@ -99,16 +101,17 @@ export default function AssetsTab() {
         </p>
       </div>
 
-      {/* ===== Coordinate Picker & Form (Super Admin Only) ===== */}
-      {!isSuperAdmin ? (
-        <div className="p-3 rounded-lg bg-noc-cyan/5 border border-noc-cyan/20 text-xs text-noc-text-secondary flex items-center gap-2.5">
-          <Shield className="w-4 h-4 text-noc-cyan shrink-0" />
-          <span>
-            <strong className="text-foreground">Mode User:</strong> Akses read-only. Penambahan dan penghapusan aset kabel/ODC/ODP hanya dapat dilakukan oleh Super Admin.
-          </span>
-        </div>
-      ) : (
+      {/* ===== Coordinate Picker & Form ===== */}
+      {(
         <>
+          {!isSuperAdmin && (
+            <div className="p-3 rounded-lg bg-noc-cyan/5 border border-noc-cyan/20 text-xs text-noc-text-secondary flex items-center gap-2.5">
+              <Shield className="w-4 h-4 text-noc-cyan shrink-0" />
+              <span>
+                <strong className="text-foreground">Mode User:</strong> Anda dapat menambah aset pada rute FO milik Anda sendiri.
+              </span>
+            </div>
+          )}
           <div>
             <button
           onClick={() => {
@@ -311,15 +314,13 @@ export default function AssetsTab() {
                       {asset.type}
                     </p>
                   </div>
-                  {isSuperAdmin && (
-                    <button
-                      onClick={() => deleteAsset(asset.id)}
-                      className="text-noc-text-secondary/40 hover:text-red-400 transition-colors text-xs ml-2"
-                      title="Delete asset"
-                    >
-                      ✕
-                    </button>
-                  )}
+                  <button
+                    onClick={() => deleteAsset(asset.id)}
+                    className="text-noc-text-secondary/40 hover:text-red-400 transition-colors text-xs ml-2"
+                    title="Delete asset"
+                  >
+                    ✕
+                  </button>
                 </div>
                 <div className="flex items-center gap-2 text-[10px] text-noc-text-secondary mt-1">
                   <span

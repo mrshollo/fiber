@@ -13,13 +13,6 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (payload.role !== "SUPER ADMIN") {
-    return NextResponse.json(
-      { error: "Akses ditolak. Hanya Super Admin yang dapat mengubah aset." },
-      { status: 403 }
-    );
-  }
-
   try {
     const { id } = await params;
     const curRes = await query("SELECT * FROM assets WHERE id = $1", [id]);
@@ -27,6 +20,17 @@ export async function PATCH(
       return NextResponse.json({ error: "Aset tidak ditemukan" }, { status: 404 });
     }
     const current = curRes.rows[0];
+
+    if (payload.role !== "SUPER ADMIN" && current.route_id) {
+      const ownerRes = await query("SELECT created_by FROM routes WHERE id = $1", [current.route_id]);
+      const ownerId = ownerRes.rows[0]?.created_by;
+      if (ownerId !== null && ownerId !== payload.userId) {
+        return NextResponse.json(
+          { error: "Akses ditolak. Aset ini milik rute pengguna lain." },
+          { status: 403 }
+        );
+      }
+    }
 
     const body = await req.json();
     const { name, type, lat, lng, extraCableM, distanceAlongKm, routeId } = body;
@@ -114,18 +118,22 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (payload.role !== "SUPER ADMIN") {
-    return NextResponse.json(
-      { error: "Akses ditolak. Hanya Super Admin yang dapat menghapus aset." },
-      { status: 403 }
-    );
-  }
-
   try {
     const { id } = await params;
-    const curRes = await query("SELECT name, type FROM assets WHERE id = $1", [id]);
+    const curRes = await query("SELECT name, type, route_id FROM assets WHERE id = $1", [id]);
     const aName = curRes.rows[0]?.name || id;
     const aType = curRes.rows[0]?.type || "Asset";
+
+    if (curRes.rowCount && payload.role !== "SUPER ADMIN" && curRes.rows[0].route_id) {
+      const ownerRes = await query("SELECT created_by FROM routes WHERE id = $1", [curRes.rows[0].route_id]);
+      const ownerId = ownerRes.rows[0]?.created_by;
+      if (ownerId !== null && ownerId !== payload.userId) {
+        return NextResponse.json(
+          { error: "Akses ditolak. Aset ini milik rute pengguna lain." },
+          { status: 403 }
+        );
+      }
+    }
 
     await query("DELETE FROM assets WHERE id = $1", [id]);
 

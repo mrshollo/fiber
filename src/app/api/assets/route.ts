@@ -5,23 +5,39 @@ import { recordEditLog } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   const token = extractToken(req.headers.get("authorization"));
-  if (!token || !verifyToken(token)) {
+  const payload = token ? verifyToken(token) : null;
+  if (!payload) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const routeId = req.nextUrl.searchParams.get("routeId");
-    let result;
+    // Only expose assets on routes the caller can see: own routes,
+    // Super Admin routes for regular users, and everything for Super Admin.
+    const isSuperAdmin = payload.role === "SUPER ADMIN";
+
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+
     if (routeId) {
-      result = await query(
-        "SELECT * FROM assets WHERE route_id = $1 ORDER BY distance_along_km ASC",
-        [routeId]
-      );
-    } else {
-      result = await query(
-        "SELECT * FROM assets ORDER BY created_at DESC"
+      params.push(routeId);
+      conditions.push(`route_id = $${params.length}`);
+    }
+
+    if (!isSuperAdmin) {
+      params.push(payload.userId);
+      conditions.push(
+        `route_id IN (
+           SELECT r.id FROM routes r
+           LEFT JOIN users u ON u.id = r.created_by
+           WHERE r.created_by = $${params.length} OR u.role = 'SUPER ADMIN'
+         )`
       );
     }
+
+    const whereSql = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    const orderSql = routeId ? "ORDER BY distance_along_km ASC" : "ORDER BY created_at DESC";
+    const result = await query(`SELECT * FROM assets ${whereSql} ${orderSql}`, params);
 
     const assets = result.rows.map((a) => ({
       id: a.id,
@@ -48,16 +64,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (payload.role !== "SUPER ADMIN") {
-    return NextResponse.json(
-      { error: "Akses ditolak. Hanya Super Admin yang dapat menambahkan aset." },
-      { status: 403 }
-    );
-  }
-
   try {
     const { id, routeId, type, name, lat, lng, extraCableM, distanceAlongKm } =
       await req.json();
+
+    // Assets belong to a route: only the route owner or a Super Admin may add them.
+    if (payload.role !== "SUPER ADMIN") {
+      const ownerRes = await query("SELECT created_by FROM routes WHERE id = $1", [routeId]);
+      const ownerId = ownerRes.rows[0]?.created_by;
+      if (!ownerRes.rowCount || (ownerId !== null && ownerId !== payload.userId)) {
+        return NextResponse.json(
+          { error: "Akses ditolak. Anda hanya dapat menambah aset pada rute milik Anda." },
+          { status: 403 }
+        );
+      }
+    }
 
     await query(
       `INSERT INTO assets (id, route_id, type, name, lat, lng, extra_cable_m, distance_along_km)

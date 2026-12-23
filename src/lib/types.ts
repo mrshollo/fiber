@@ -22,6 +22,10 @@ export interface FiberRoute {
   geoLengthKm: number;
   installationType?: InstallationType;
   customColor?: string | null;
+  createdBy?: number | null;
+  deleteStatus?: "NONE" | "PENDING" | "APPROVED";
+  deleteRequestedBy?: number | null;
+  deleteRequestedAt?: string | null;
   createdAt?: string;
 }
 
@@ -86,6 +90,25 @@ export interface EditLog {
   action: string;
   details: string;
   createdAt: string;
+}
+
+export interface RouteVersion {
+  id: number;
+  routeId: string;
+  routeName: string;
+  routeCode: string;
+  action: string;
+  changedByName: string;
+  createdAt: string;
+  snapshot: {
+    name: string;
+    code: string;
+    fiberCount: number;
+    points: RoutePoint[];
+    geoLengthKm: number;
+    installationType?: InstallationType;
+    customColor?: string | null;
+  };
 }
 
 export interface SystemSettings {

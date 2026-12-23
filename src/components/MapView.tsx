@@ -491,6 +491,7 @@ export default function MapView() {
   const {
     routes,
     selectedRouteId,
+    setSelectedRouteId,
     currentDrawingPoints,
     drawingMode,
     assets,
@@ -501,6 +502,15 @@ export default function MapView() {
   } = useApp();
 
   const [searchFlyTo, setSearchFlyTo] = useState<{lat: number, lng: number} | null>(null);
+
+  // Deep link support: /dashboard?route=<id> focuses that route on load.
+  useEffect(() => {
+    const routeParam = new URLSearchParams(window.location.search).get("route");
+    if (routeParam) {
+      setSelectedRouteId(routeParam);
+      window.history.replaceState(null, "", "/dashboard");
+    }
+  }, [setSelectedRouteId]);
 
   // Pemda Kabupaten Bekasi area center (Cikarang Pusat)
   const center: [number, number] = [-6.3685, 107.1712];

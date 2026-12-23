@@ -19,12 +19,14 @@ import type {
   User,
   EditLog,
   SystemSettings,
+  RouteVersion,
 } from "@/lib/types";
 import { calculateGeoLength, distanceAlongRoute } from "@/lib/geo";
 
 interface AppState {
   // Auth
   userRole: string;
+  currentUserId: number | null;
   token: string;
 
   // Cable Colors (Global & Configurable)
@@ -45,6 +47,9 @@ interface AppState {
   ) => void;
   updateRoute: (id: string, updates: Partial<FiberRoute>) => Promise<void>;
   deleteRoute: (id: string) => void;
+  isRouteOwner: (route: FiberRoute) => boolean;
+  requestDeleteRoute: (id: string) => Promise<{ success: boolean; error?: string }>;
+  cancelDeleteRoute: (id: string) => Promise<{ success: boolean; error?: string }>;
   setSelectedRouteId: (id: string | null) => void;
   loadRoutes: () => Promise<void>;
 
@@ -104,6 +109,13 @@ interface AppState {
   loadEditLogs: (entityType?: string, search?: string) => Promise<void>;
   isLogsLoading: boolean;
 
+  // Route Version History
+  loadRouteVersions: (routeId: string) => Promise<RouteVersion[]>;
+  restoreRouteVersion: (
+    routeId: string,
+    versionId: number
+  ) => Promise<{ success: boolean; error?: string }>;
+
   // System Settings & SEO
   systemSettings: SystemSettings | null;
   loadSystemSettings: () => Promise<void>;
@@ -144,6 +156,15 @@ export function AppProvider({
 }) {
   const [routes, setRoutes] = useState<FiberRoute[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const currentUserId = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const stored = localStorage.getItem("noc-user");
+      return stored ? (JSON.parse(stored).id as number) : null;
+    } catch {
+      return null;
+    }
+  }, []);
   const [drawingMode, setDrawingMode] = useState(false);
   const [currentDrawingPoints, setCurrentDrawingPoints] = useState<RoutePoint[]>([]);
   const [assets, setAssets] = useState<FiberAsset[]>([]);
@@ -267,6 +288,23 @@ export function AppProvider({
     }
   }, [token]);
 
+  const loadRouteVersions = useCallback(
+    async (routeId: string): Promise<RouteVersion[]> => {
+      try {
+        const res = await fetch(`/api/routes/${routeId}/versions?limit=30`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data.versions || [];
+      } catch (err) {
+        console.error("Failed to load route versions:", err);
+        return [];
+      }
+    },
+    [token]
+  );
+
   const loadUsers = useCallback(async () => {
     if (role !== "SUPER ADMIN") return;
     try {
@@ -342,6 +380,29 @@ export function AppProvider({
       }
     },
     [role, token]
+  );
+
+  const restoreRouteVersion = useCallback(
+    async (routeId: string, versionId: number) => {
+      try {
+        const res = await fetch(`/api/routes/${routeId}/versions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ versionId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return { success: false, error: data.error || "Gagal mengembalikan versi rute" };
+        }
+        await loadRoutes();
+        await loadAssets();
+        loadEditLogs();
+        return { success: true };
+      } catch {
+        return { success: false, error: "Gagal terhubung ke server" };
+      }
+    },
+    [headers, loadRoutes, loadAssets, loadEditLogs]
   );
 
   const addUser = useCallback(
@@ -503,13 +564,65 @@ export function AppProvider({
       setSelectedRouteId((prev) => (prev === id ? null : prev));
 
       try {
-        await fetch(`/api/routes/${id}`, {
+        const res = await fetch(`/api/routes/${id}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
         });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          console.error("Failed to delete route:", data.error);
+          await loadRoutes();
+          await loadAssets();
+        }
         loadEditLogs();
       } catch (err) {
         console.error("Failed to delete route:", err);
+      }
+    },
+    [token, loadEditLogs, loadRoutes, loadAssets]
+  );
+
+  const requestDeleteRoute = useCallback(
+    async (id: string) => {
+      try {
+        const res = await fetch(`/api/routes/${id}/delete-request`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return { success: false, error: data.error || "Gagal mengajukan hapus rute" };
+        }
+        setRoutes((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, deleteStatus: "PENDING" } : r))
+        );
+        loadEditLogs();
+        return { success: true };
+      } catch {
+        return { success: false, error: "Gagal terhubung ke server" };
+      }
+    },
+    [token, loadEditLogs]
+  );
+
+  const cancelDeleteRoute = useCallback(
+    async (id: string) => {
+      try {
+        const res = await fetch(`/api/routes/${id}/delete-request`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return { success: false, error: data.error || "Gagal membatalkan hapus rute" };
+        }
+        setRoutes((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, deleteStatus: "NONE" } : r))
+        );
+        loadEditLogs();
+        return { success: true };
+      } catch {
+        return { success: false, error: "Gagal terhubung ke server" };
       }
     },
     [token, loadEditLogs]
@@ -646,6 +759,7 @@ export function AppProvider({
     <AppContext.Provider
       value={{
         userRole: role,
+        currentUserId,
         token,
         cableColors,
         setCableColors,
@@ -655,6 +769,8 @@ export function AppProvider({
         addRoute,
         updateRoute,
         deleteRoute,
+        requestDeleteRoute,
+        cancelDeleteRoute,
         setSelectedRouteId,
         loadRoutes,
         users,
@@ -685,6 +801,8 @@ export function AppProvider({
         editLogs,
         loadEditLogs,
         isLogsLoading,
+        loadRouteVersions,
+        restoreRouteVersion,
         systemSettings,
         loadSystemSettings,
         updateSystemSettings,
@@ -693,6 +811,11 @@ export function AppProvider({
         setTheme,
         toggleTheme,
         isLoading,
+        isRouteOwner: (route: FiberRoute) =>
+          route.createdBy === null ||
+          route.createdBy === undefined ||
+          currentUserId === null ||
+          route.createdBy === currentUserId,
       }}
     >
       {children}

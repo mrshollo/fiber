@@ -199,6 +199,7 @@ function SuperAdminCockpit({
     addRoute,
     updateRoute,
     deleteRoute,
+    cancelDeleteRoute,
     setSelectedRouteId,
     assets,
     addAsset,
@@ -363,6 +364,11 @@ function SuperAdminCockpit({
       return matchSearch && matchType;
     });
   }, [routes, routeSearch, routeTypeFilter]);
+
+  const pendingRoutes = useMemo(
+    () => routes.filter((r) => r.deleteStatus === "PENDING"),
+    [routes]
+  );
 
   const handleCreateRoute = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -744,7 +750,7 @@ function SuperAdminCockpit({
           isDarkMode ? "bg-[#090e1c]/95 border-slate-800/80" : "bg-white/95 border-slate-200"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
+        <div className="max-w-screen-2xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8">
           {/* Main Top Row: Brand (Left), Desktop Nav Tabs (Center), Actions & Mobile Toggle (Right) */}
           <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
             {/* Left: Brand Identity */}
@@ -757,7 +763,7 @@ function SuperAdminCockpit({
                   className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-contain bg-white/10 p-0.5 border border-slate-700/50 shrink-0"
                 />
                 <span
-                  className={`font-extrabold text-xs sm:text-sm tracking-tight truncate max-w-[120px] xs:max-w-[160px] sm:max-w-[200px] ${
+                  className={`font-extrabold text-xs sm:text-sm tracking-tight truncate max-w-[110px] sm:max-w-[200px] ${
                     isDarkMode ? "text-white" : "text-slate-900"
                   }`}
                 >
@@ -765,14 +771,14 @@ function SuperAdminCockpit({
                 </span>
               </Link>
 
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-300 shrink-0">
+              <span className="hidden 2xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-purple-500/15 border border-purple-500/30 text-purple-600 dark:text-purple-300 shrink-0">
                 <ShieldCheck className="w-3 h-3 text-purple-500" />
                 <span>Super Admin</span>
               </span>
             </div>
 
             {/* Center: Desktop Navbar Tabs */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5" aria-label="Menu Superadmin">
+            <nav className="hidden xl:flex items-center gap-1 xl:gap-1.5" aria-label="Menu Superadmin">
               {[
                 {
                   id: "routes" as const,
@@ -831,7 +837,7 @@ function SuperAdminCockpit({
                     type="button"
                     onClick={tab.action}
                     id={`admin-tab-${tab.id}`}
-                    className={`flex items-center gap-1.5 xl:gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       isActive
                         ? "bg-purple-600 text-white shadow-md shadow-purple-600/30 ring-1 ring-purple-400/50"
                         : isDarkMode
@@ -861,7 +867,7 @@ function SuperAdminCockpit({
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 href="/dashboard"
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm ${
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 xl:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm ${
                   isDarkMode
                     ? "bg-slate-800 text-cyan-300 border-slate-700 hover:bg-slate-700"
                     : "bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100"
@@ -885,7 +891,7 @@ function SuperAdminCockpit({
                 title={isDarkMode ? "Ganti ke Mode Terang (Light Mode)" : "Ganti ke Mode Gelap (Dark Mode)"}
               >
                 {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-purple-600" />}
-                <span className="hidden xl:inline">{isDarkMode ? "Mode Terang" : "Mode Gelap"}</span>
+                <span className="hidden 2xl:inline">{isDarkMode ? "Mode Terang" : "Mode Gelap"}</span>
               </button>
 
               <button
@@ -908,7 +914,7 @@ function SuperAdminCockpit({
               <button
                 type="button"
                 onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
-                className={`lg:hidden p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1 ${
+                className={`xl:hidden p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1 ${
                   isMobileNavOpen
                     ? "bg-purple-600 text-white border-purple-500 shadow-sm"
                     : isDarkMode
@@ -919,102 +925,17 @@ function SuperAdminCockpit({
                 id="btn-mobile-nav-toggle"
               >
                 {isMobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-                <span className="text-[11px] font-bold hidden xs:inline">Menu</span>
+                <span className="text-[11px] font-bold hidden sm:inline">Menu</span>
               </button>
             </div>
           </div>
 
-          {/* Mobile Sub-Navbar: Sleek Segmented Strip (Sticky under header) */}
-          <div
-            className={`lg:hidden border-t py-1.5 flex items-center justify-between gap-1 overflow-x-auto scrollbar-none px-0.5 ${
-              isDarkMode ? "border-slate-800/80" : "border-slate-200"
-            }`}
-          >
-            {[
-              {
-                id: "routes" as const,
-                shortLabel: "Rute FO",
-                icon: Network,
-                color: "text-cyan-500",
-                badge: routes.length,
-                action: () => setMainTab("routes"),
-              },
-              {
-                id: "assets" as const,
-                shortLabel: "Aset FO",
-                icon: MapPin,
-                color: "text-amber-500",
-                badge: assets.length,
-                action: () => setMainTab("assets"),
-              },
-              {
-                id: "users" as const,
-                shortLabel: "Users",
-                icon: Users,
-                color: "text-purple-500",
-                badge: users.length,
-                action: () => setMainTab("users"),
-              },
-              {
-                id: "logs" as const,
-                shortLabel: "Log",
-                icon: History,
-                color: "text-emerald-500",
-                badge: editLogs.length,
-                action: () => {
-                  setMainTab("logs");
-                  loadEditLogs();
-                },
-              },
-              {
-                id: "settings" as const,
-                shortLabel: "SEO",
-                icon: Sliders,
-                color: "text-pink-500",
-                badge: hasUnsavedSettings ? "●" : null,
-                action: () => setMainTab("settings"),
-              },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = mainTab === tab.id;
-              return (
-                <button
-                  key={`m-${tab.id}`}
-                  type="button"
-                  onClick={tab.action}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all shrink-0 cursor-pointer ${
-                    isActive
-                      ? "bg-purple-600 text-white shadow-xs ring-1 ring-purple-400/50"
-                      : isDarkMode
-                      ? "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : tab.color}`} />
-                  <span>{tab.shortLabel}</span>
-                  {tab.badge !== null && (
-                    <span
-                      className={`px-1 py-0.2 rounded-full text-[9px] font-mono ${
-                        isActive
-                          ? "bg-white/25 text-white"
-                          : isDarkMode
-                          ? "text-slate-400"
-                          : "text-slate-500"
-                      }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* Mobile Slide-Down Menu Drawer */}
         {isMobileNavOpen && (
           <div
-            className={`lg:hidden border-t px-3 py-3 space-y-2.5 animate-fade-in shadow-2xl ${
+            className={`xl:hidden border-t px-3 py-3 space-y-2.5 animate-fade-in shadow-2xl ${
               isDarkMode
                 ? "bg-slate-950/98 border-slate-800"
                 : "bg-white/98 border-slate-200"
@@ -1180,7 +1101,7 @@ function SuperAdminCockpit({
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-6">
+      <main className="flex-1 max-w-screen-2xl w-full mx-auto p-4 lg:p-6 xl:p-8 space-y-6">
         {/* Toast Notification */}
         {toast && (
           <div
@@ -1361,6 +1282,68 @@ function SuperAdminCockpit({
               </button>
             </div>
 
+            {/* Pending Delete Approvals */}
+            {pendingRoutes.length > 0 && (
+              <div
+                className={`border rounded-2xl p-4 backdrop-blur-xl shadow-xl transition-all ${
+                  isDarkMode
+                    ? "bg-amber-950/30 border-amber-500/30"
+                    : "bg-amber-50 border-amber-300"
+                }`}
+                id="pending-delete-approvals"
+              >
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h3 className={`text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${isDarkMode ? "text-amber-300" : "text-amber-800"}`}>
+                    <Clock className="w-4 h-4" />
+                    Permintaan Hapus Rute Menunggu Persetujuan ({pendingRoutes.length})
+                  </h3>
+                </div>
+                <div className="space-y-2">
+                  {pendingRoutes.map((r) => (
+                    <div
+                      key={`pending-${r.id}`}
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl border ${
+                        isDarkMode
+                          ? "bg-slate-900/70 border-slate-800"
+                          : "bg-white border-slate-200"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className={`text-xs font-semibold truncate ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                          {r.name}
+                          <span className="font-mono text-[10px] ml-1.5 opacity-60">{r.code}</span>
+                        </p>
+                        <p className={`text-[10px] mt-0.5 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                          Diajukan {r.deleteRequestedAt ? new Date(r.deleteRequestedAt).toLocaleString("id-ID") : "-"} ·{" "}
+                          {formatKm(r.geoLengthKm)} · {r.points?.length || 0} titik
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => deleteRoute(r.id)}
+                          className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 border border-emerald-500/30 transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Setujui dan hapus rute"
+                        >
+                          <Check className="w-3 h-3" />
+                          Setujui
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cancelDeleteRoute(r.id)}
+                          className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Tolak permintaan hapus"
+                        >
+                          <X className="w-3 h-3" />
+                          Tolak
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Routes Table */}
             <div
               className={`border rounded-2xl overflow-hidden backdrop-blur-xl shadow-xl transition-all ${
@@ -1460,14 +1443,14 @@ function SuperAdminCockpit({
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedRouteId(r.id);
-                                  router.push("/dashboard");
+                                  router.push(`/dashboard?route=${encodeURIComponent(r.id)}`);
                                 }}
                                 className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors inline-flex items-center gap-1 cursor-pointer border ${
                                   isDarkMode
                                     ? "bg-cyan-950/50 hover:bg-cyan-900 text-cyan-300 border-cyan-500/30"
                                     : "bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border-cyan-300"
                                 }`}
-                                title="Buka rute ini di Peta FO Dashboard"
+                                title={`Buka rute ${r.code || r.name} di Peta FO Dashboard`}
                               >
                                 <ExternalLink className="w-2.5 h-2.5" />
                                 <span>Peta FO</span>
